@@ -127,6 +127,29 @@ class BinarySpacePartitioningLayoutTests: QuickSpec {
                     expect(rootNode.right?.right?.right?.windowID).to(equal("3"))
                 }
 
+                it("inserts at start") {
+                    let rootNode = TreeNode<TestWindow>()
+
+                    rootNode.insertWindowIDAtStart("0")
+
+                    expect(rootNode.treeIsValid()).to(beTrue())
+                    expect(rootNode.windowID).to(equal("0"))
+
+                    rootNode.insertWindowIDAtStart("1")
+
+                    expect(rootNode.treeIsValid()).to(beTrue())
+                    expect(rootNode.left?.windowID).to(equal("1"))
+                    expect(rootNode.right?.windowID).to(equal("0"))
+
+                    rootNode.insertWindowIDAtStart("2")
+
+                    expect(rootNode.treeIsValid()).to(beTrue())
+                    expect(rootNode.left?.windowID).to(equal("2"))
+                    expect(rootNode.right?.left?.windowID).to(equal("1"))
+                    expect(rootNode.right?.right?.windowID).to(equal("0"))
+                    expect(rootNode.orderedWindowIDs()).to(equal(["2", "1", "0"]))
+                }
+
                 it("inserts at the insertion point") {
                     let rootNode = TreeNode<TestWindow>()
                     let node1 = TreeNode<TestWindow>()
@@ -524,6 +547,41 @@ class BinarySpacePartitioningLayoutTests: QuickSpec {
                     ]
 
                     expect(assignments.frames()).to(equal(expectedFrames), description: assignments.description(withExpectedFrames: expectedFrames))
+                }
+                it("puts new windows in the main pane when new windows go to main") {
+                    let screen = TestScreen(frame: CGRect(origin: .zero, size: CGSize(width: 2000, height: 1000)))
+                    TestScreen.availableScreens = [screen]
+
+                    let windows = [
+                        TestWindow(element: nil)!,
+                        TestWindow(element: nil)!,
+                        TestWindow(element: nil)!
+                    ]
+                    windows[0].isFocusedValue = true
+
+                    let layoutWindows = windows.map {
+                        LayoutWindow<TestWindow>(id: $0.id(), frame: $0.frame(), isFocused: $0.isFocused())
+                    }
+                    let windowSet = WindowSet<TestWindow>(
+                        windows: layoutWindows,
+                        isWindowWithIDActive: { _ in return true },
+                        isWindowWithIDFloating: { _ in return false },
+                        windowForID: { id in return windows.first { $0.id() == id } }
+                    )
+
+                    let userConfiguration = UserConfiguration(storage: TestConfigurationStorage())
+                    userConfiguration.toggleNewWindowsToMain()
+
+                    let layout = BinarySpacePartitioningLayout<TestWindow>()
+                    layout.userConfiguration = userConfiguration
+                    windows.forEach { layout.updateWithChange(.add(window: $0)) }
+
+                    let assignments = layout.frameAssignments(windowSet, on: screen)!
+                    assignments.verify(frames: [
+                        windows[2].id(): CGRect(x: 0, y: 0, width: 1000, height: 1000),
+                        windows[1].id(): CGRect(x: 1000, y: 0, width: 1000, height: 500),
+                        windows[0].id(): CGRect(x: 1000, y: 500, width: 1000, height: 500)
+                    ])
                 }
             }
 

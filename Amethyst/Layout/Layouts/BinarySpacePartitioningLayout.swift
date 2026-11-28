@@ -69,6 +69,30 @@ class TreeNode<Window: WindowType>: Codable {
         insertWindowID(windowID)
     }
 
+    func insertWindowIDAtStart(_ windowID: WindowID) {
+        guard self.windowID != nil || left != nil else {
+            self.windowID = windowID
+            return
+        }
+
+        // Split this node: the new window takes the first half, the existing contents move to the second half.
+        let oldNode = TreeNode()
+        oldNode.windowID = self.windowID
+        oldNode.left = left
+        oldNode.right = right
+        oldNode.left?.parent = oldNode
+        oldNode.right?.parent = oldNode
+
+        let newNode = TreeNode()
+        newNode.windowID = windowID
+
+        self.windowID = nil
+        left = newNode
+        left?.parent = self
+        right = oldNode
+        right?.parent = self
+    }
+
     func insertWindowID(_ windowID: WindowID, atPoint insertionPoint: WindowID) {
         guard self.windowID == insertionPoint else {
             left?.insertWindowID(windowID, atPoint: insertionPoint)
@@ -175,6 +199,8 @@ class BinarySpacePartitioningLayout<Window: WindowType>: StatefulLayout<Window> 
 
     private var rootNode = TreeNode<Window>()
     private var lastKnownFocusedWindowID: WindowID?
+    // Settable so tests can use a configuration that does not touch the user defaults.
+    var userConfiguration = UserConfiguration.shared
 
     required init() {
         super.init()
@@ -213,7 +239,10 @@ class BinarySpacePartitioningLayout<Window: WindowType>: StatefulLayout<Window> 
                 return
             }
 
-            if let insertionPoint = lastKnownFocusedWindowID, window.id() != insertionPoint, rootNode.findWindowID(insertionPoint) != nil {
+            if userConfiguration.sendNewWindowsToMainPane() {
+                log.info("insert \(window) - \(window.id()) at main pane")
+                rootNode.insertWindowIDAtStart(window.id())
+            } else if let insertionPoint = lastKnownFocusedWindowID, window.id() != insertionPoint, rootNode.findWindowID(insertionPoint) != nil {
                 log.info("insert \(window) - \(window.id()) at point: \(insertionPoint)")
                 rootNode.insertWindowID(window.id(), atPoint: insertionPoint)
             } else {
