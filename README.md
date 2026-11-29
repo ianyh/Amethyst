@@ -201,6 +201,10 @@ This layout does not have a main pane in the way that other layouts do. When add
 
 Custom layouts can be implemented via JavaScript. See [Custom Layouts](docs/custom-layouts.md).
 
+### Restore Minimized Windows on App Switch
+
+By default, switching to an app with cmd+tab leaves its windows minimized unless you hold option before releasing cmd. Enable "Restore minimized windows on app switch" in Preferences → General (or set `unminimize-on-activate` in the configuration file) to restore the app's windows automatically when all of them are minimized.
+
 ### Configuration File
 
 Amethyst supports configuration via YAML in the home directory. See [Configuration Files](docs/configuration-files.md). Note that if configuration file is present, it will override the settings defined via the GUI.

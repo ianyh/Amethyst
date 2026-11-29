@@ -101,6 +101,7 @@ enum ConfigurationKey: String {
     case disablePaddingOnBuiltinDisplay = "disable-padding-on-builtin-display"
     case hideMenuBarIcon = "hide-menu-bar-icon"
     case startWithTilingDisabled = "start-with-tiling-disabled"
+    case unminimizeOnActivate = "unminimize-on-activate"
 }
 
 extension ConfigurationKey: CaseIterable {}
@@ -775,6 +776,10 @@ class UserConfiguration: NSObject {
 
     func restoreLayoutsOnLaunch() -> Bool {
         return storage.bool(forKey: .restoreLayoutsOnLaunch)
+    }
+
+    func unminimizeOnActivate() -> Bool {
+        return storage.bool(forKey: .unminimizeOnActivate)
     }
 
     func hideMenuBarIcon() -> Bool {

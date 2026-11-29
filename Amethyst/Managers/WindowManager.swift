@@ -958,6 +958,18 @@ extension WindowManager: ApplicationObservationDelegate {
     }
 
     func applicationDidActivate(_ application: AnyApplication<Application>) {
+        if userConfiguration.unminimizeOnActivate() {
+            // The window list is cached and may predate windows opened since; refresh it.
+            application.dropWindowsCache()
+            // Ignore panels/utility/invisible windows, which are never "minimized" and would block the check below.
+            let standardWindows = application.windows().compactMap { $0 as? SIWindow }.filter { $0.isNormalWindow() }
+            let minimizedWindows = standardWindows.filter { $0.isWindowMinimized() }
+            // Only when every window is minimized (the cmd+tab case), so clicking an app with a visible window leaves the rest alone.
+            if !minimizedWindows.isEmpty && minimizedWindows.count == standardWindows.count {
+                minimizedWindows.forEach { $0.unMinimize() }
+            }
+        }
+
         NSObject.cancelPreviousPerformRequests(
             withTarget: self,
             selector: #selector(applicationActivated(_:)),

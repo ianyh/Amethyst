@@ -39,6 +39,7 @@ Amethyst will pick up a config file located at `~/.amethyst.yml` or `~/.config/a
 | `screen-padding-top` | Padding to apply between windows and the top edge of the screen (in px, default `0`). |
 | `screen-padding-bottom` | Padding to apply between windows and the bottom edge of the screen (in px, default `0`).
 | `restore-layouts-on-launch` | `true` to maintain layout state across application executions (default `true`). |
+| `unminimize-on-activate` | `true` to restore an application's minimized windows when it is activated (e.g. via cmd+tab) and none of its windows are visible, like holding option during cmd+tab (default `false`). |
 | `debug-layout-info` | `true` to display some optional debug information in the layout HUD (default `false`). |
 | `disable-padding-on-builtin-display` |  `true` to disable screen padding on in-built display (default `false`). |
 | `hide-menu-bar-icon` | `true` to hide the menu bar icon (default `false`). |
