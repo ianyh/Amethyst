@@ -601,6 +601,8 @@ extension WindowManager {
             // Windows tracked during a space change for a different space should not
             // generate .add events — doing so gives layouts stale data for windows
             // that aren't visible on the current space.
+            // Nor do they reflow the screen: that would only rearrange the windows of the space that is showing,
+            // which have not changed, and the window's own space is reflowed when it is shown.
             let windowSpace = CGWindowsInfo.windowSpace(window)
             let currentSpaceID = CGSpacesInfo<Window>.currentSpaceForScreen(screen)?.id
             let isOnCurrentSpace: Bool
@@ -610,10 +612,13 @@ extension WindowManager {
                 isOnCurrentSpace = true
             }
 
-            if isOnCurrentSpace {
-                let windowChange: Change = windows.isWindowFloating(window) ? .unknown : .add(window: window)
-                distributeEventToScreen(screen, change: windowChange)
+            guard isOnCurrentSpace else {
+                log.debug("Tracking a window on a space that is not showing, without a reflow: \(window)")
+                return
             }
+
+            let windowChange: Change = windows.isWindowFloating(window) ? .unknown : .add(window: window)
+            distributeEventToScreen(screen, change: windowChange)
         }
 
         markScreenForReflow(screen)
