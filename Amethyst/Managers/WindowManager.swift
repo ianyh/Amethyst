@@ -601,6 +601,8 @@ extension WindowManager {
             // Windows tracked during a space change for a different space should not
             // generate .add events — doing so gives layouts stale data for windows
             // that aren't visible on the current space.
+            // Nor do they reflow the screen: that would only rearrange the windows of the space that is showing,
+            // which have not changed, and the window's own space is reflowed when it is shown.
             let windowSpace = CGWindowsInfo.windowSpace(window)
             let currentSpaceID = CGSpacesInfo<Window>.currentSpaceForScreen(screen)?.id
             let isOnCurrentSpace: Bool
@@ -610,10 +612,13 @@ extension WindowManager {
                 isOnCurrentSpace = true
             }
 
-            if isOnCurrentSpace {
-                let windowChange: Change = windows.isWindowFloating(window) ? .unknown : .add(window: window)
-                distributeEventToScreen(screen, change: windowChange)
+            guard isOnCurrentSpace else {
+                log.debug("Tracking a window on a space that is not showing, without a reflow: \(window)")
+                return
             }
+
+            let windowChange: Change = windows.isWindowFloating(window) ? .unknown : .add(window: window)
+            distributeEventToScreen(screen, change: windowChange)
         }
 
         markScreenForReflow(screen)
@@ -879,6 +884,36 @@ extension WindowManager: ApplicationObservationDelegate {
         }
 
         swapInTab(window: window)
+    }
+
+    func application(_ application: AnyApplication<Application>, didCreateWindow window: Window) {
+        guard !windows.isWindowTracked(window) else {
+            return
+        }
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + CreatedWindowCheck.delay) { [weak self] in
+            self?.addWindowCreatedOutOfSight(window)
+        }
+    }
+
+    /// Adds a window that was created a moment ago and has not come to the front since, if it is on screen.
+    private func addWindowCreatedOutOfSight(_ window: Window) {
+        let check = CreatedWindowCheck(
+            isTracked: windows.isWindowTracked(window),
+            isAwaitingTabDetection: pendingTabDetection[window.id()] != nil,
+            isOnScreen: window.isOnScreen()
+        )
+
+        switch check {
+        case .alreadyTracked, .awaitingTabDetection:
+            return
+        case .notOnScreen:
+            log.debug("Not adding a created window that is not on screen: \(window)")
+        case .add:
+            log.debug("Adding a window created without coming to the front: \(window)")
+            earlyFocusedWindows.remove(window.id())
+            add(window: window)
+        }
     }
 
     func application(_ application: AnyApplication<Application>, didMoveWindow window: Window) {

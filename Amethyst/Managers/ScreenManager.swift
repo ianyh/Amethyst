@@ -51,6 +51,7 @@ final class ScreenManager<Delegate: ScreenManagerDelegate>: NSObject, Codable {
         target: nil
     )
     private let reflowOperationQueue = OperationQueue()
+    private let reflowRequests = ReflowRequests()
 
     private var layouts: [Layout<Window>] = []
     private var currentLayoutIndexBySpaceUUID: [String: Int] = [:]
@@ -202,14 +203,21 @@ final class ScreenManager<Delegate: ScreenManagerDelegate>: NSObject, Codable {
     }
 
     func setNeedsReflow() {
+        guard Thread.isMainThread else {
+            DispatchQueue.main.async {
+                self.setNeedsReflow()
+            }
+            return
+        }
+
         reflowOperationQueue.cancelAllOperations()
 
-        log.debug("Screen: \(screen?.screenID() ?? "unknown") reflow")
-
-        DispatchQueue.main.async {
+        let isScheduled = reflowRequests.request {
             self.minimizeWindows()
             self.reflow()
         }
+
+        log.debug("Screen: \(screen?.screenID() ?? "unknown") reflow\(isScheduled ? "" : " (served by the reflow already scheduled)")")
     }
 
     private func minimizeWindows() {
@@ -496,5 +504,40 @@ extension ScreenManager: Comparable {
         let originX2 = rhsScreen.frameWithoutDockOrMenu().origin.x
 
         return originX1 < originX2
+    }
+}
+
+/**
+ Serves the reflow requests a screen receives before its scheduled reflow runs with that one reflow.
+
+ A reflow reads the windows when it runs, so a burst of requests, such as one for each of several windows added together, needs only the reflow scheduled by the first of them. Requests are made and served on the main thread.
+ */
+final class ReflowRequests {
+    private let schedule: (@escaping () -> Void) -> Void
+    private var isScheduled = false
+
+    /// - Parameter schedule: Runs a scheduled reflow later; by default, on the main queue.
+    init(schedule: @escaping (@escaping () -> Void) -> Void = { DispatchQueue.main.async(execute: $0) }) {
+        self.schedule = schedule
+    }
+
+    /**
+     Schedules a reflow, unless one is scheduled already and has not run yet.
+
+     - Parameter reflow: The reflow to run.
+     - Returns: `true` if the reflow was scheduled, and `false` if the reflow already scheduled serves this request.
+     */
+    @discardableResult
+    func request(_ reflow: @escaping () -> Void) -> Bool {
+        guard !isScheduled else {
+            return false
+        }
+
+        isScheduled = true
+        schedule { [weak self] in
+            self?.isScheduled = false
+            reflow()
+        }
+        return true
     }
 }
