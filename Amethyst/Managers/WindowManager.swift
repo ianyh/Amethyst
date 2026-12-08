@@ -881,6 +881,36 @@ extension WindowManager: ApplicationObservationDelegate {
         swapInTab(window: window)
     }
 
+    func application(_ application: AnyApplication<Application>, didCreateWindow window: Window) {
+        guard !windows.isWindowTracked(window) else {
+            return
+        }
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + CreatedWindowCheck.delay) { [weak self] in
+            self?.addWindowCreatedOutOfSight(window)
+        }
+    }
+
+    /// Adds a window that was created a moment ago and has not come to the front since, if it is on screen.
+    private func addWindowCreatedOutOfSight(_ window: Window) {
+        let check = CreatedWindowCheck(
+            isTracked: windows.isWindowTracked(window),
+            isAwaitingTabDetection: pendingTabDetection[window.id()] != nil,
+            isOnScreen: window.isOnScreen()
+        )
+
+        switch check {
+        case .alreadyTracked, .awaitingTabDetection:
+            return
+        case .notOnScreen:
+            log.debug("Not adding a created window that is not on screen: \(window)")
+        case .add:
+            log.debug("Adding a window created without coming to the front: \(window)")
+            earlyFocusedWindows.remove(window.id())
+            add(window: window)
+        }
+    }
+
     func application(_ application: AnyApplication<Application>, didMoveWindow window: Window) {
         guard userConfiguration.mouseSwapsWindows() else {
             return
