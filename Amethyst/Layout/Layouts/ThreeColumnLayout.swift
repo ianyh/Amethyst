@@ -8,6 +8,7 @@
 //  Modifications by Craig Disselkoen on 09/03/18.
 //
 
+import Foundation
 import Silica
 
 // we'd like to hide these structures and enums behind fileprivate, but
@@ -255,20 +256,20 @@ extension ThreeColumnLayout {
 // implement the three variants
 
 class ThreeColumnLeftLayout<Window: WindowType>: ThreeColumnLayout<Window>, PanedLayout {
-    override static var layoutName: String { return "3Column Left" }
+    override static var layoutName: String { return String(localized: "3Column Left") }
     override static var layoutKey: String { return "3column-left" }
     override static var mainColumn: Column { return .left }
 }
 
 class ThreeColumnMiddleLayout<Window: WindowType>: ThreeColumnLayout<Window>, PanedLayout {
-    override static var layoutName: String { return "3Column Middle" }
+    override static var layoutName: String { return String(localized: "3Column Middle") }
     // for backwards compatibility with users who still have 'middle-wide' in their active layouts
     override static var layoutKey: String { return "middle-wide" }
     override static var mainColumn: Column { return .middle }
 }
 
 class ThreeColumnRightLayout<Window: WindowType>: ThreeColumnLayout<Window>, PanedLayout {
-    override static var layoutName: String { return "3Column Right" }
+    override static var layoutName: String { return String(localized: "3Column Right") }
     override static var layoutKey: String { return "3column-right" }
     override static var mainColumn: Column { return .right }
 }

@@ -6,6 +6,7 @@
 //  Copyright © 2016 Ian Ynda-Hummel. All rights reserved.
 //
 
+import Foundation
 import Silica
 
 class TreeNode<Window: WindowType>: Codable {
@@ -168,7 +169,7 @@ class BinarySpacePartitioningLayout<Window: WindowType>: StatefulLayout<Window> 
         case rootNode
     }
 
-    override static var layoutName: String { return "Binary Space Partitioning" }
+    override static var layoutName: String { return String(localized: "Binary Space Partitioning") }
     override static var layoutKey: String { return "bsp" }
 
     override var layoutDescription: String { return "\(lastKnownFocusedWindowID.debugDescription)" }

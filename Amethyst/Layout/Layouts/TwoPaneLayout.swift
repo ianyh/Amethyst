@@ -6,10 +6,11 @@
 //  Copyright © 2021 Ian Ynda-Hummel. All rights reserved.
 //
 
+import Foundation
 import Silica
 
 class TwoPaneLayout<Window: WindowType>: Layout<Window>, PanedLayout {
-    override static var layoutName: String { return "Two Pane" }
+    override static var layoutName: String { return String(localized: "Two Pane") }
     override static var layoutKey: String { return "two-pane" }
 
     enum CodingKeys: String, CodingKey {

@@ -1,0 +1,14 @@
+/* Class = "NSButtonCell"; title = "About layouts"; ObjectID = "IhC-06-Coe"; */
+"IhC-06-Coe.title" = "レイアウト";
+
+/* Class = "NSTextFieldCell"; title = "You must relaunch for changes to take effect"; ObjectID = "KfR-Yz-Cyo"; */
+"KfR-Yz-Cyo.title" = "変更は再起動後に反映されます。";
+
+/* Class = "NSButtonCell"; title = "Get development builds"; ObjectID = "NTI-ED-2OH"; */
+"NTI-ED-2OH.title" = "開発版を入手する";
+
+/* Class = "NSTextFieldCell"; title = "Updates:"; ObjectID = "aY2-1D-UHQ"; */
+"aY2-1D-UHQ.title" = "更新";
+
+/* Class = "NSTextFieldCell"; title = "Show debug info:"; ObjectID = "ruf-97-sRi"; */
+"ruf-97-sRi.title" = "デバッグ情報の表示";

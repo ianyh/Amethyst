@@ -361,7 +361,7 @@ class UserConfiguration: NSObject {
 
                 let alert = NSAlert()
                 alert.alertStyle = .critical
-                alert.messageText = "Error loading configuration"
+                alert.messageText = String(localized: "Error loading configuration")
                 alert.runModal()
             }
         } else if FileManager.default.fileExists(atPath: amethystXDGConfigPath, isDirectory: &isDirectory) {
@@ -372,7 +372,7 @@ class UserConfiguration: NSObject {
 
                 let alert = NSAlert()
                 alert.alertStyle = .critical
-                alert.messageText = "Error loading configuration"
+                alert.messageText = String(localized: "Error loading configuration")
                 alert.runModal()
             }
         } else if FileManager.default.fileExists(atPath: amethystJSONConfigPath, isDirectory: &isDirectory) {
@@ -383,7 +383,7 @@ class UserConfiguration: NSObject {
 
                 let alert = NSAlert()
                 alert.alertStyle = .critical
-                alert.messageText = "Error loading configuration"
+                alert.messageText = String(localized: "Error loading configuration")
                 alert.runModal()
             }
         }
@@ -394,7 +394,7 @@ class UserConfiguration: NSObject {
 
             let alert = NSAlert()
             alert.alertStyle = .critical
-            alert.messageText = "Error loading default configuration"
+            alert.messageText = String(localized: "Error loading default configuration")
             alert.runModal()
         }
 
@@ -411,7 +411,7 @@ class UserConfiguration: NSObject {
 
             let alert = NSAlert()
             alert.alertStyle = .critical
-            alert.messageText = "Error loading mod1"
+            alert.messageText = String(localized: "Error loading mod1")
             alert.runModal()
         }
 
@@ -420,7 +420,7 @@ class UserConfiguration: NSObject {
 
             let alert = NSAlert()
             alert.alertStyle = .critical
-            alert.messageText = "Error loading mod2"
+            alert.messageText = String(localized: "Error loading mod2")
             alert.runModal()
         }
 

@@ -6,10 +6,11 @@
 //  Copyright © 2015 Ian Ynda-Hummel. All rights reserved.
 //
 
+import Foundation
 import Silica
 
 class FloatingLayout<Window: WindowType>: Layout<Window> {
-    override static var layoutName: String { return "Floating" }
+    override static var layoutName: String { return String(localized: "Floating") }
     override static var layoutKey: String { return "floating" }
 
     override var layoutDescription: String { return "" }

@@ -81,8 +81,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     override func awakeFromNib() {
         super.awakeFromNib()
 
-        let version = (Bundle.main.infoDictionary?["CFBundleVersion"] as? String) ?? "unknown"
-        let shortVersion = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "unknown"
+        let version = (Bundle.main.infoDictionary?["CFBundleVersion"] as? String) ?? String(localized: "unknown")
+        let shortVersion = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? String(localized: "unknown")
         let statusItemImage = NSImage(named: "icon-statusitem")
         statusItemImage?.isTemplate = true
 
@@ -94,8 +94,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         let hideMenuBarIcon: Bool = UserConfiguration.shared.hideMenuBarIcon()
         statusItem?.isVisible = !hideMenuBarIcon
 
-        versionMenuItem?.title = "Version \(shortVersion) (\(version))"
-        toggleGlobalTilingMenuItem?.title = "Disable"
+        versionMenuItem?.title = String(localized: "Version \(shortVersion) (\(version))")
+        toggleGlobalTilingMenuItem?.title = String(localized: "Disable")
 
         startAtLoginMenuItem?.state = (LoginServiceKit.isExistLoginItems(at: Bundle.main.bundlePath) ? .on : .off)
 
@@ -168,8 +168,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         if shouldWarn && UserConfiguration.shared.hasCustomConfiguration() {
             let alert = NSAlert()
             alert.alertStyle = .warning
-            alert.messageText = "Warning"
-            alert.informativeText = "You have a .amethyst file, which can override in-app preferences. You may encounter unexpected behavior."
+            alert.messageText = String(localized: "Warning")
+            alert.informativeText = String(localized: "You have a .amethyst file, which can override in-app preferences. You may encounter unexpected behavior.")
             alert.showsSuppressionButton = true
             alert.runModal()
 
@@ -203,7 +203,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }()
 
         guard let screenManager = screenManager else {
-            let errorItem = NSMenuItem(title: "Unable to determine current screen", action: nil, keyEquivalent: "")
+            let errorItem = NSMenuItem(title: String(localized: "Unable to determine current screen"), action: nil, keyEquivalent: "")
             errorItem.isEnabled = false
             submenu.addItem(errorItem)
             return
@@ -214,7 +214,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         // Check if no layouts are available and return early
         if layouts.isEmpty {
-            let noLayoutsItem = NSMenuItem(title: "No layouts enabled", action: nil, keyEquivalent: "")
+            let noLayoutsItem = NSMenuItem(title: String(localized: "No layouts enabled"), action: nil, keyEquivalent: "")
             noLayoutsItem.isEnabled = false
             submenu.addItem(noLayoutsItem)
             return
@@ -263,10 +263,10 @@ extension AppDelegate: UserConfigurationDelegate {
         var statusItemImage: NSImage?
         if UserConfiguration.shared.tilingEnabled == true {
             statusItemImage = NSImage(named: "icon-statusitem")
-            toggleGlobalTilingMenuItem?.title = "Disable Tiling"
+            toggleGlobalTilingMenuItem?.title = String(localized: "Disable Tiling")
         } else {
             statusItemImage = NSImage(named: "icon-statusitem-disabled")
-            toggleGlobalTilingMenuItem?.title = "Enable Tiling"
+            toggleGlobalTilingMenuItem?.title = String(localized: "Enable Tiling")
         }
         statusItemImage?.isTemplate = true
         statusItem?.image = statusItemImage
