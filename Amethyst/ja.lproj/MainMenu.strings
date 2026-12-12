@@ -1,0 +1,25 @@
+/* Status menu */
+"bNZ-Ry-Q4Q.title" = "バージョン";
+"rjJ-w4-5Ht.title" = "自動配置をオフにする";
+"layouts-menu-item.title" = "レイアウト";
+"549.title" = "ログイン時にAmethystを起動";
+"utO-om-0eu.title" = "設定…";
+"554.title" = "アップデートを確認…";
+"8DH-wG-R1x.title" = "レイアウトをリセット";
+"crd-PN-Vy2.title" = "Amethystを再起動";
+"545.title" = "Amethystを終了";
+"qQS-B4-nPy.title" = "閉じる";
+
+/* Preferences toolbar */
+"WV2-G9-AL4.label" = "一般";
+"WV2-G9-AL4.paletteLabel" = "一般";
+"FsX-hN-WZb.label" = "レイアウト";
+"FsX-hN-WZb.paletteLabel" = "レイアウト";
+"j0a-87-Yvz.label" = "ショートカット";
+"j0a-87-Yvz.paletteLabel" = "ショートカット";
+"dfc-D6-FsG.label" = "マウス";
+"dfc-D6-FsG.paletteLabel" = "マウス";
+"QEp-pN-Lz9.label" = "対象外";
+"QEp-pN-Lz9.paletteLabel" = "対象外";
+"KUo-2v-ywG.label" = "デバッグ";
+"KUo-2v-ywG.paletteLabel" = "デバッグ";

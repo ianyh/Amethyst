@@ -6,10 +6,11 @@
 //  Copyright © 2015 Ian Ynda-Hummel. All rights reserved.
 //
 
+import Foundation
 import Silica
 
 class WideLayout<Window: WindowType>: Layout<Window>, PanedLayout {
-    override static var layoutName: String { return "Wide" }
+    override static var layoutName: String { return String(localized: "Wide") }
     override static var layoutKey: String { return "wide" }
 
     enum CodingKeys: String, CodingKey {

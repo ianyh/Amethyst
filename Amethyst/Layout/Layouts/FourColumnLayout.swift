@@ -9,6 +9,7 @@
 //  Modifications by Reyk Floeter on 10/28/21.
 //
 
+import Foundation
 import Silica
 
 // we'd like to hide these structures and enums behind fileprivate, but
@@ -279,13 +280,13 @@ extension FourColumnLayout {
 
 // implement the two variants
 class FourColumnLeftLayout<Window: WindowType>: FourColumnLayout<Window>, PanedLayout {
-    override static var layoutName: String { return "4Column Left" }
+    override static var layoutName: String { return String(localized: "4Column Left") }
     override static var layoutKey: String { return "4column-left" }
     override static var mainColumn: FourColumn { return .middleLeft }
 }
 
 class FourColumnRightLayout<Window: WindowType>: FourColumnLayout<Window>, PanedLayout {
-    override static var layoutName: String { return "4Column Right" }
+    override static var layoutName: String { return String(localized: "4Column Right") }
     override static var layoutKey: String { return "4column-right" }
     override static var mainColumn: FourColumn { return .middleRight }
 }

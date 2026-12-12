@@ -6,10 +6,11 @@
 //  Copyright © 2015 Ian Ynda-Hummel. All rights reserved.
 //
 
+import Foundation
 import Silica
 
 class TallRightLayout<Window: WindowType>: Layout<Window>, PanedLayout {
-    override static var layoutName: String { return "Tall Right" }
+    override static var layoutName: String { return String(localized: "Tall Right") }
     override static var layoutKey: String { return "tall-right" }
 
     enum CodingKeys: String, CodingKey {

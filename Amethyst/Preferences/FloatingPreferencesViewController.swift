@@ -35,8 +35,8 @@ class FloatingPreferencesViewController: NSViewController, NSTableViewDataSource
 
     @IBAction func addFloatingApplication(_ sender: NSButton) {
         let layoutMenu = NSMenu(title: "")
-        let selectMenuItem = NSMenuItem(title: "Select from applications...", action: #selector(selectFloatingApplication(_:)), keyEquivalent: "")
-        let manualMenuItem = NSMenuItem(title: "Manually enter identifier...", action: #selector(manuallyEnterFloatingApplication(_:)), keyEquivalent: "")
+        let selectMenuItem = NSMenuItem(title: String(localized: "Select from applications..."), action: #selector(selectFloatingApplication(_:)), keyEquivalent: "")
+        let manualMenuItem = NSMenuItem(title: String(localized: "Manually enter identifier..."), action: #selector(manuallyEnterFloatingApplication(_:)), keyEquivalent: "")
         selectMenuItem.target = self
         manualMenuItem.target = self
 
@@ -54,7 +54,7 @@ class FloatingPreferencesViewController: NSViewController, NSTableViewDataSource
         openPanel.canChooseDirectories = false
         openPanel.allowsMultipleSelection = true
         openPanel.allowedFileTypes = ["app"]
-        openPanel.prompt = "Select"
+        openPanel.prompt = String(localized: "Select")
         openPanel.directoryURL = applicationDirectories.first
 
         guard case openPanel.runModal() = NSApplication.ModalResponse.OK else {
@@ -79,9 +79,9 @@ class FloatingPreferencesViewController: NSViewController, NSTableViewDataSource
         let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 200, height: 24))
         alert.accessoryView = field
         alert.icon = nil
-        alert.messageText = "Application Bundle ID"
-        alert.addButton(withTitle: "Add")
-        alert.addButton(withTitle: "Cancel")
+        alert.messageText = String(localized: "Application Bundle ID")
+        alert.addButton(withTitle: String(localized: "Add"))
+        alert.addButton(withTitle: String(localized: "Cancel"))
         alert.beginSheetModal(for: window) { [weak self] response in
             guard response == .alertFirstButtonReturn else {
                 return
@@ -121,9 +121,9 @@ class FloatingPreferencesViewController: NSViewController, NSTableViewDataSource
         let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 200, height: 24))
         alert.accessoryView = field
         alert.icon = nil
-        alert.messageText = "Window Title"
-        alert.addButton(withTitle: "Add")
-        alert.addButton(withTitle: "Cancel")
+        alert.messageText = String(localized: "Window Title")
+        alert.addButton(withTitle: String(localized: "Add"))
+        alert.addButton(withTitle: String(localized: "Cancel"))
         alert.beginSheetModal(for: window) { [weak self] response in
             guard response == .alertFirstButtonReturn else {
                 return

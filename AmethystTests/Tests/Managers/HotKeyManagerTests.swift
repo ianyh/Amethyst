@@ -19,6 +19,12 @@ class HotKeyManagerTests: QuickSpec {
                 let screenCommands = keyMapping.filter { $0[1].hasPrefix(CommandKey.focusScreenPrefix.rawValue) }
                 expect(screenCommands.count).to(equal(7))
             }
+
+            it("keeps layout shortcut keys independent of their display names") {
+                let keyMapping = HotKeyManager<SIApplication>.hotKeyNameToDefaultsKey()
+                let title = keyMapping.first { $0[1] == "select-tall-layout" }?.first
+                expect(title).to(contain(TallLayout<TestWindow>.layoutName))
+            }
         }
     }
 }

@@ -34,7 +34,7 @@ class CustomLayout<Window: WindowType>: StatefulLayout<Window>, PanedLayout {
         case key
     }
 
-    override static var layoutName: String { return "Custom" }
+    override static var layoutName: String { return String(localized: "Custom") }
     override static var layoutKey: String { return "custom" }
 
     override var layoutKey: String {

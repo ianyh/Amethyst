@@ -6,10 +6,11 @@
 //  Copyright © 2015 Ian Ynda-Hummel. All rights reserved.
 //
 
+import Foundation
 import Silica
 
 class ColumnLayout<Window: WindowType>: Layout<Window>, PanedLayout {
-    override static var layoutName: String { return "Column" }
+    override static var layoutName: String { return String(localized: "Column") }
     override static var layoutKey: String { return "column" }
 
     enum CodingKeys: String, CodingKey {

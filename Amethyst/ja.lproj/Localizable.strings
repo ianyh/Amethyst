@@ -1,0 +1,93 @@
+/* Status menu */
+"unknown" = "不明";
+"Version %@ (%@)" = "バージョン %@（%@）";
+"Disable" = "自動配置をオフにする";
+"Disable Tiling" = "自動配置をオフにする";
+"Enable Tiling" = "自動配置をオンにする";
+"Unable to determine current screen" = "現在のディスプレイを確認できません";
+"No layouts enabled" = "有効なレイアウトがありません";
+
+/* On-screen notifications */
+"None" = "レイアウトなし";
+"Tiling Enabled" = "自動配置はオンです";
+"Tiling Disabled" = "自動配置はオフです";
+"New Windows to Main Pane: On" = "新しいウインドウをメイン領域に配置（オン）";
+"New Windows to Main Pane: Off" = "新しいウインドウをメイン領域に配置（オフ）";
+"Window Max Count: Unlimited" = "ウインドウ数の上限なし";
+"Window Max Count: %lld" = "ウインドウ数の上限は%lld個です";
+
+/* Configuration alerts */
+"Warning" = "警告";
+"You have a .amethyst file, which can override in-app preferences. You may encounter unexpected behavior." = ".amethystファイルがあります。このファイルの設定が優先され、アプリでの変更が反映されない場合があります。";
+"Error loading configuration" = "設定ファイルを読み込めませんでした";
+"Error loading default configuration" = "初期設定を読み込めませんでした";
+"Error loading mod1" = "修飾キー（mod1）の設定を読み込めませんでした";
+"Error loading mod2" = "修飾キー（mod2）の設定を読み込めませんでした";
+
+/* Floating preferences */
+"Select from applications..." = "アプリの一覧から選択…";
+"Manually enter identifier..." = "バンドルIDを入力…";
+"Select" = "選択";
+"Application Bundle ID" = "アプリのバンドルID";
+"Window Title" = "ウインドウのタイトル";
+"Add" = "追加";
+"Cancel" = "キャンセル";
+
+/* Keyboard shortcut names */
+"Cycle layout forward" = "次のレイアウトに切り替える";
+"Cycle layout backwards" = "前のレイアウトに切り替える";
+"Shrink main pane" = "メイン領域を狭くする";
+"Expand main pane" = "メイン領域を広げる";
+"Increase main pane count" = "メイン領域のウインドウを増やす";
+"Decrease main pane count" = "メイン領域のウインドウを減らす";
+"Increase window max count" = "ウインドウ数の上限を増やす";
+"Decrease window max count" = "ウインドウ数の上限を減らす";
+"Custom layout command 1" = "カスタムレイアウトのコマンド1";
+"Custom layout command 2" = "カスタムレイアウトのコマンド2";
+"Custom layout command 3" = "カスタムレイアウトのコマンド3";
+"Custom layout command 4" = "カスタムレイアウトのコマンド4";
+"Move focus counter clockwise" = "前のウインドウにフォーカスを移す";
+"Move focus clockwise" = "次のウインドウにフォーカスを移す";
+"Move focus to main window" = "メインウインドウにフォーカスを移す";
+"Move focus to counter clockwise screen" = "前のディスプレイにフォーカスを移す";
+"Move focus to clockwise screen" = "次のディスプレイにフォーカスを移す";
+"Swap focused window to counter clockwise screen" = "ウインドウを前のディスプレイに移す";
+"Swap focused window to clockwise screen" = "ウインドウを次のディスプレイに移す";
+"Swap focused window counter clockwise" = "前のウインドウと入れ替える";
+"Swap focused window clockwise" = "次のウインドウと入れ替える";
+"Swap focused window with main window" = "メインウインドウと入れ替える";
+"Force windows to be reevaluated" = "ウインドウを再検出して配置する";
+"Throw focused window to space left" = "ウインドウを左の操作スペースに移す";
+"Throw focused window to space right" = "ウインドウを右の操作スペースに移す";
+"Throw focused window to space %lld" = "ウインドウを操作スペース%lldに移す";
+"Focus screen %lld" = "ディスプレイ%lldにフォーカスを移す";
+"Throw focused window to screen %lld" = "ウインドウをディスプレイ%lldに移す";
+"Toggle float for focused window" = "このウインドウの自動配置を切り替える";
+"Display current layout" = "現在のレイアウトを表示";
+"Toggle focus follows mouse" = "マウスによるフォーカス移動を切り替える";
+"Toggle global tiling" = "全体の自動配置を切り替える";
+"Enable global tiling" = "全体の自動配置をオンにする";
+"Disable global tiling" = "全体の自動配置をオフにする";
+"Toggle new windows to main pane sending" = "新規ウインドウをメインに置くか切り替える";
+"Select %@ layout" = "「%@」を選択";
+"Relaunch Amethyst" = "Amethystを再起動";
+
+/* Layout names */
+"Tall" = "左右分割（左がメイン）";
+"Tall Right" = "左右分割（右がメイン）";
+"Wide" = "上下分割（上がメイン）";
+"Two Pane" = "2枚表示（左または上がメイン）";
+"Two Pane Right" = "2枚表示（右または上がメイン）";
+"3Column Left" = "3列（左がメイン）";
+"3Column Middle" = "3列（中央がメイン）";
+"3Column Right" = "3列（右がメイン）";
+"4Column Left" = "4列（左がメイン）";
+"4Column Right" = "4列（右がメイン）";
+"Fullscreen" = "フルスクリーン";
+"Column" = "横一列";
+"Row" = "縦一列";
+"Floating" = "自動配置の対象外";
+"Widescreen Tall" = "横長画面向け（左がメイン）";
+"Widescreen Tall Right" = "横長画面向け（右がメイン）";
+"Binary Space Partitioning" = "二分割を繰り返す（BSP）";
+"Custom" = "カスタム";
