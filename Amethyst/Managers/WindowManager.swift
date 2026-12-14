@@ -834,9 +834,9 @@ extension WindowManager: MouseStateKeeperDelegate {
         }
     }
 
-    /// The window whose tile holds `point` according to the current layout, or failing that the window on screen whose frame holds it, other than `draggedWindow`.
+    /// The window whose tile holds `point` according to the current layout of `screen`, or failing that the window on `screen` whose frame holds it, other than `draggedWindow`.
     private func window(under point: CGPoint, on screen: Screen, besides draggedWindow: Window) -> Window? {
-        if let screenManager: ScreenManager<WindowManager<Application>> = focusedScreenManager(), let layout = screenManager.currentLayout {
+        if let screenManager = screenManager(for: screen), let layout = screenManager.currentLayout {
             let windowSet = windows.windowSet(forActiveWindowsOnScreen: screen)
             if let layoutWindow = layout.windowAtPoint(point, of: windowSet, on: screen), let framedWindow = windows.window(withID: layoutWindow.id) {
                 return framedWindow
