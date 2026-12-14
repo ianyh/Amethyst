@@ -18,13 +18,18 @@ extension CGRect {
         abs(height - otherRect.height) < tolerance.height
     }
 
-    /// The point of the rect closest to `point`: the point itself when it lies inside, otherwise the nearest point on the edge. A null rect has no points, so `point` comes back unchanged.
+    /// The point of the rect closest to `point`: the point itself when it lies inside, otherwise the nearest point the rect still contains. `contains` takes in the left and top edges but not the right and bottom ones, so a point past those lands a hair inside them. A null or empty rect has no points, so `point` comes back unchanged.
     func nearestPoint(to point: CGPoint) -> CGPoint {
-        guard !isNull else {
+        guard !isEmpty else {
             return point
         }
 
-        return CGPoint(x: min(max(point.x, minX), maxX), y: min(max(point.y, minY), maxY))
+        return CGPoint(x: min(max(point.x, minX), maxX.nextDown), y: min(max(point.y, minY), maxY.nextDown))
+    }
+
+    /// Where a window with this frame lands when dropped with the pointer at `pointer` over no window: the window's point nearest to the pointer, pulled into `tiledArea`, the area the layout tiles. A window dragged against the menu bar stops there while the pointer carries on, and window margins leave a gap between the menu bar and the tiles.
+    func dropPoint(nearest pointer: CGPoint, within tiledArea: CGRect) -> CGPoint {
+        return tiledArea.nearestPoint(to: nearestPoint(to: pointer))
     }
 }
 

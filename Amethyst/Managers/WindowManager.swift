@@ -820,9 +820,9 @@ extension WindowManager: MouseStateKeeperDelegate {
         // need to flip mouse coordinate system to fit Amethyst https://stackoverflow.com/a/45289010/2063546
         let pointerLocation = Screen.convertFromCocoa(NSPointToCGPoint(NSEvent.mouseLocation))
 
-        // A window dragged against the menu bar or the edge of the screen stops while the pointer carries on, so when nothing lies under the pointer the drop point is the point of the window nearest to it.
+        // A window dragged against the menu bar stops while the pointer carries on, so when nothing lies under the pointer the drop point is the point of the window nearest to it, inside the area the layout tiles.
         var dropPoints = [pointerLocation]
-        let nearestPoint = draggedWindow.frame().nearestPoint(to: pointerLocation)
+        let nearestPoint = draggedWindow.frame().dropPoint(nearest: pointerLocation, within: screen.adjustedFrame())
         if nearestPoint != pointerLocation {
             dropPoints.append(nearestPoint)
         }
