@@ -821,28 +821,17 @@ extension WindowManager: MouseStateKeeperDelegate {
         let pointerLocation = Screen.convertFromCocoa(NSPointToCGPoint(NSEvent.mouseLocation))
 
         // A window dragged against the menu bar stops while the pointer carries on, so when nothing lies under the pointer the drop point is the point of the window nearest to it, inside the area the layout tiles.
-        var dropPoints = [pointerLocation]
-        let nearestPoint = draggedWindow.frame().dropPoint(nearest: pointerLocation, within: screen.adjustedFrame())
-        if nearestPoint != pointerLocation {
-            dropPoints.append(nearestPoint)
+        let target = DropTarget(dropping: draggedWindow, frame: draggedWindow.frame(), at: pointerLocation, tiledArea: screen.adjustedFrame()) { point in
+            window(under: point, on: screen, besides: draggedWindow)
         }
 
-        for dropPoint in dropPoints {
-            guard let targetWindow = window(under: dropPoint, on: screen, besides: draggedWindow) else {
-                continue
-            }
-
-            // Dropped back on its own tile: the reflow puts it in place.
-            guard targetWindow != draggedWindow else {
-                break
-            }
-
+        switch target {
+        case let .window(targetWindow):
             executeTransition(.switchWindows(draggedWindow, targetWindow))
-            return
+        case .ownTile, .nothing:
+            // Dropped back on its own tile or on no other window: the reflow puts it back where the layout has it.
+            markScreenForReflow(screen)
         }
-
-        // Dropped on no other window: the reflow puts it back where the layout has it.
-        markScreenForReflow(screen)
     }
 
     /// The window whose tile holds `point` according to the current layout, or failing that the window on screen whose frame holds it, other than `draggedWindow`.

@@ -88,5 +88,65 @@ class WindowsInformationTests: QuickSpec {
                 expect(window.dropPoint(nearest: pointer, within: tiledArea)).to(equal(pointer))
             }
         }
+
+        describe("what a dropped window lands on") {
+            // Three columns on that display, with window margins leaving a 1-point gap below the menu bar; the dragged window's own tile is the left one.
+            let window = CGRect(x: 100, y: -1570, width: 1277, height: 1566)
+            let tiledArea = CGRect(x: -961, y: -1569, width: 3838, height: 1568)
+            let tiles = [
+                ("dragged", CGRect(x: -961, y: -1569, width: 1280, height: 1568)),
+                ("middle", CGRect(x: 319, y: -1569, width: 1280, height: 1568)),
+                ("right", CGRect(x: 1599, y: -1569, width: 1278, height: 1568))
+            ]
+
+            func drop(at pointer: CGPoint, tiles: [(String, CGRect)]) -> (target: DropTarget<String>, asked: [CGPoint]) {
+                var asked: [CGPoint] = []
+                let target = DropTarget(dropping: "dragged", frame: window, at: pointer, tiledArea: tiledArea) { point in
+                    asked.append(point)
+                    return tiles.first { $0.1.contains(point) }?.0
+                }
+                return (target, asked)
+            }
+
+            it("swaps with the window under the pointer") {
+                let pointer = CGPoint(x: 900, y: -1000)
+                let result = drop(at: pointer, tiles: tiles)
+                expect(result.target).to(equal(.window("middle")))
+                expect(result.asked).to(equal([pointer]))
+            }
+
+            it("stays on its own tile when the pointer is over it, without trying the nearest point") {
+                let pointer = CGPoint(x: 0, y: -1000)
+                let result = drop(at: pointer, tiles: tiles)
+                expect(result.target).to(equal(.ownTile))
+                expect(result.asked).to(equal([pointer]))
+            }
+
+            it("swaps with the window under the nearest point when the pointer is in the menu bar") {
+                let pointer = CGPoint(x: 900, y: -1590)
+                let result = drop(at: pointer, tiles: tiles)
+                expect(result.target).to(equal(.window("middle")))
+                expect(result.asked).to(equal([pointer, CGPoint(x: 900, y: -1569)]))
+            }
+
+            it("stays on its own tile when the nearest point is over it") {
+                let result = drop(at: CGPoint(x: 200, y: -1590), tiles: tiles)
+                expect(result.target).to(equal(.ownTile))
+                expect(result.asked.count).to(equal(2))
+            }
+
+            it("lands on nothing when no window lies under either point") {
+                let result = drop(at: CGPoint(x: 900, y: -1590), tiles: [])
+                expect(result.target).to(equal(.nothing))
+                expect(result.asked.count).to(equal(2))
+            }
+
+            it("asks about the pointer alone when it lies over the window inside the tiles") {
+                let pointer = CGPoint(x: 900, y: -1000)
+                let result = drop(at: pointer, tiles: [])
+                expect(result.target).to(equal(.nothing))
+                expect(result.asked).to(equal([pointer]))
+            }
+        }
     }
 }

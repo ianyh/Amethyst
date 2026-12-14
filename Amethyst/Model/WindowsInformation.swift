@@ -33,6 +33,44 @@ extension CGRect {
     }
 }
 
+/// What a dragged window lands on when it is dropped.
+enum DropTarget<Window: Equatable>: Equatable {
+    /// Another window, to swap places with.
+    case window(Window)
+    /// The dragged window's own tile.
+    case ownTile
+    /// No window.
+    case nothing
+
+    /**
+     Finds what `draggedWindow` lands on: the window under the pointer, or when there is none, the window under the dragged window's point nearest to the pointer inside the tiled area.
+
+     - Parameters:
+         - draggedWindow: The window that was dropped.
+         - frame: The dragged window's frame.
+         - pointer: Where the pointer was when the window was dropped.
+         - tiledArea: The area the layout tiles on the dragged window's screen.
+         - windowUnder: The window whose tile or frame holds a point, if any.
+     */
+    init(dropping draggedWindow: Window, frame: CGRect, at pointer: CGPoint, tiledArea: CGRect, windowUnder: (CGPoint) -> Window?) {
+        var dropPoints = [pointer]
+        let nearestPoint = frame.dropPoint(nearest: pointer, within: tiledArea)
+        if nearestPoint != pointer {
+            dropPoints.append(nearestPoint)
+        }
+
+        // The first point with a window under it settles the drop, even when that window is the dragged one on its own tile: the nearest point stands in for the pointer only when nothing lies under the pointer.
+        for dropPoint in dropPoints {
+            if let target = windowUnder(dropPoint) {
+                self = target == draggedWindow ? .ownTile : .window(target)
+                return
+            }
+        }
+
+        self = .nothing
+    }
+}
+
 struct WindowsInformation<Window: WindowType> {
     let ids: Set<CGWindowID>
     let descriptions: CGWindowsInfo<Window>?
