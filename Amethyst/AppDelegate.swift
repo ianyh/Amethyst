@@ -76,6 +76,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         hotKeyManager = HotKeyManager(userConfiguration: UserConfiguration.shared)
 
         hotKeyManager?.setUpWithWindowManager(resolvedWindowManager, configuration: UserConfiguration.shared, appDelegate: self)
+
+        presentAccessibilityInstructionsIfNecessary()
     }
 
     override func awakeFromNib() {
@@ -177,6 +179,35 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 UserDefaults.standard.set(true, forKey: "disable-dotfile-conflict-warning")
             }
         }
+    }
+
+    /// macOS 27.3 and later no longer prompt for the permission Amethyst needs, so without these instructions a fresh install silently does nothing.
+    private func presentAccessibilityInstructionsIfNecessary() {
+        let isRunningTests = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+        guard !isRunningTests,
+              !UserConfiguration.shared.hasAccessibilityPermissions,
+              UserConfiguration.requiresManualAccessibilityGrant() else {
+            return
+        }
+
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = "Amethyst needs permission to manage windows"
+        alert.informativeText = """
+        This version of macOS no longer lets Amethyst ask for permission itself.
+
+        In System Settings, open Privacy & Security → System & App Protection Override, click +, and add Amethyst. \
+        macOS then asks which applications Amethyst may control: choose the ones whose windows you want tiled.
+        """
+        alert.addButton(withTitle: "Open Privacy & Security")
+        alert.addButton(withTitle: "Later")
+
+        NSApp.activate(ignoringOtherApps: true)
+        guard alert.runModal() == .alertFirstButtonReturn,
+              let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy") else {
+            return
+        }
+        NSWorkspace.shared.open(url)
     }
 
     private func populateLayoutsMenu() {

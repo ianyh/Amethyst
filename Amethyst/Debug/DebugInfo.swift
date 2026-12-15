@@ -41,7 +41,7 @@ struct DebugInfo {
 
     static func isProcessTrusted() -> Bool {
         let options = [
-            kAXTrustedCheckOptionPrompt.takeRetainedValue() as String: false
+            kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: false
         ]
 
         return AXIsProcessTrustedWithOptions(options as CFDictionary)

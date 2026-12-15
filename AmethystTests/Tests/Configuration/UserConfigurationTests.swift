@@ -557,6 +557,23 @@ class UserConfigurationTests: QuickSpec {
             }
         }
 
+        describe("manual accessibility grant") {
+            func version(_ major: Int, _ minor: Int, _ patch: Int) -> OperatingSystemVersion {
+                return OperatingSystemVersion(majorVersion: major, minorVersion: minor, patchVersion: patch)
+            }
+
+            it("is not required before macOS 27.3") {
+                expect(UserConfiguration.requiresManualAccessibilityGrant(osVersion: version(26, 4, 0))).to(beFalse())
+                expect(UserConfiguration.requiresManualAccessibilityGrant(osVersion: version(27, 2, 9))).to(beFalse())
+            }
+
+            it("is required from macOS 27.3") {
+                expect(UserConfiguration.requiresManualAccessibilityGrant(osVersion: version(27, 3, 0))).to(beTrue())
+                expect(UserConfiguration.requiresManualAccessibilityGrant(osVersion: version(27, 4, 1))).to(beTrue())
+                expect(UserConfiguration.requiresManualAccessibilityGrant(osVersion: version(28, 0, 0))).to(beTrue())
+            }
+        }
+
         describe("load configuration") {
             it("default configuration does not override existing configuration") {
                 let storage = TestConfigurationStorage()

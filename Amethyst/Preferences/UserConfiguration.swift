@@ -789,9 +789,16 @@ class UserConfiguration: NSObject {
 extension UserConfiguration {
     @discardableResult func confirmAccessibilityPermissions() -> Bool {
         let options = [
-            kAXTrustedCheckOptionPrompt.takeRetainedValue() as String: true
+            kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true
         ]
 
         return AXIsProcessTrustedWithOptions(options as CFDictionary)
+    }
+
+    /// From macOS 27.3, asking for Accessibility neither prompts nor lists the app in System Settings: the user has to add Amethyst under Privacy & Security → System & App Protection Override and choose the applications it may control.
+    static func requiresManualAccessibilityGrant(
+        osVersion: OperatingSystemVersion = ProcessInfo.processInfo.operatingSystemVersion
+    ) -> Bool {
+        return (osVersion.majorVersion, osVersion.minorVersion) >= (27, 3)
     }
 }
