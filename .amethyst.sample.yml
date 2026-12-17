@@ -237,6 +237,11 @@ toggle-focus-follows-mouse:
   mod: mod2
   key: x
 
+# Reset all layouts, discarding the stored window frames. Same as the "Reset Layouts" menu item. Note that 'delete' is the backspace key.
+reset-layouts:
+  mod: mod2
+  key: delete
+
 # Automatically quit and reopen Amethyst.
 relaunch-amethyst:
   mod: mod2

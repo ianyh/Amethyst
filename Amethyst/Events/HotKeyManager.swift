@@ -255,6 +255,9 @@ class HotKeyManager<Application: ApplicationType>: NSObject {
             self.userConfiguration.toggleFocusFollowsMouse()
         }
 
+        constructCommandWithCommandKey(CommandKey.resetLayouts.rawValue) { [weak appDelegate] in
+            appDelegate?.resetLayouts(self)
+        }
         constructCommandWithCommandKey(CommandKey.relaunchAmethyst.rawValue) { [weak appDelegate] in
             appDelegate?.relaunch(self)
         }
@@ -452,6 +455,7 @@ class HotKeyManager<Application: ApplicationType>: NSObject {
             hotKeyNameToDefaultsKey.append([commandName, commandKey])
         }
 
+        hotKeyNameToDefaultsKey.append(["Reset layouts", CommandKey.resetLayouts.rawValue])
         hotKeyNameToDefaultsKey.append(["Relaunch Amethyst", CommandKey.relaunchAmethyst.rawValue])
 
         return hotKeyNameToDefaultsKey
