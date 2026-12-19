@@ -204,6 +204,10 @@
         "mod": "mod2",
         "key": "x"
     },
+    "reset-layouts": {
+        "mod": "mod2",
+        "key": "delete"
+    },
     "relaunch-amethyst": {
         "mod": "mod2",
         "key": "z"
