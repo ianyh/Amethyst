@@ -58,6 +58,18 @@ protocol ApplicationObservationDelegate: AnyObject {
     func application(_ application: AnyApplication<Application>, didFindPotentiallyNewWindow window: Window)
 
     /**
+     Called when the application has created a window.
+
+     - Parameters:
+         - application: The application the event occurred in.
+         - window: The window that was created.
+
+     - Note:
+     A window that comes to the front is also reported through `application(_:didFindPotentiallyNewWindow:)`, which tells a native tab switch from a new window. This event is how a window that never comes to the front is found.
+     */
+    func application(_ application: AnyApplication<Application>, didCreateWindow window: Window)
+
+    /**
      Called when the application has moved a window.
      
      - Parameters:
@@ -329,9 +341,7 @@ struct ApplicationObservation<Delegate: ApplicationObservationDelegate> {
         """)
         switch notification {
         case .created:
-            // Disabling window creations because they end up being more reliably tracked with main window changed
-//            delegate?.application(application, didFindPotentiallyNewWindow: window)
-            break
+            delegate?.application(application, didCreateWindow: window)
         case .windowDeminiaturized:
             delegate?.application(application, didAddWindow: window)
         case .windowMiniaturized:
