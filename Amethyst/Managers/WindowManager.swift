@@ -817,24 +817,33 @@ extension WindowManager: MouseStateKeeperDelegate {
     func swapDraggedWindowWithDropzone(_ draggedWindow: Window) {
         guard let screen = draggedWindow.screen() else { return }
 
-        let windows = activeWindows(on: screen)
-
         // need to flip mouse coordinate system to fit Amethyst https://stackoverflow.com/a/45289010/2063546
         let pointerLocation = Screen.convertFromCocoa(NSPointToCGPoint(NSEvent.mouseLocation))
 
-        if let screenManager: ScreenManager<WindowManager<Application>> = focusedScreenManager(), let layout = screenManager.currentLayout {
-            let windowSet = self.windows.windowSet(forActiveWindowsOnScreen: screen)
-            if let layoutWindow = layout.windowAtPoint(pointerLocation, of: windowSet, on: screen), let framedWindow = self.windows.window(withID: layoutWindow.id) {
-                executeTransition(.switchWindows(draggedWindow, framedWindow))
-                return
+        // A window dragged against the menu bar stops while the pointer carries on, so when nothing lies under the pointer the drop point is the point of the window nearest to it, inside the area the layout tiles.
+        let target = DropTarget(dropping: draggedWindow, frame: draggedWindow.frame(), at: pointerLocation, tiledArea: screen.adjustedFrame()) { point in
+            window(under: point, on: screen, besides: draggedWindow)
+        }
+
+        switch target {
+        case let .window(targetWindow):
+            executeTransition(.switchWindows(draggedWindow, targetWindow))
+        case .ownTile, .nothing:
+            // Dropped back on its own tile or on no other window: the reflow puts it back where the layout has it.
+            markScreenForReflow(screen)
+        }
+    }
+
+    /// The window whose tile holds `point` according to the current layout of `screen`, or failing that the window on `screen` whose frame holds it, other than `draggedWindow`.
+    private func window(under point: CGPoint, on screen: Screen, besides draggedWindow: Window) -> Window? {
+        if let screenManager = screenManager(for: screen), let layout = screenManager.currentLayout {
+            let windowSet = windows.windowSet(forActiveWindowsOnScreen: screen)
+            if let layoutWindow = layout.windowAtPoint(point, of: windowSet, on: screen), let framedWindow = windows.window(withID: layoutWindow.id) {
+                return framedWindow
             }
         }
 
-        // Ignore if there is no window at that point
-        guard let secondWindow = WindowsInformation.alternateWindowForScreenAtPoint(pointerLocation, withWindows: windows, butNot: draggedWindow) else {
-            return
-        }
-        executeTransition(.switchWindows(draggedWindow, secondWindow))
+        return WindowsInformation.alternateWindowForScreenAtPoint(point, withWindows: activeWindows(on: screen), butNot: draggedWindow)
     }
 }
 
