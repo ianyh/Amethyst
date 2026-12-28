@@ -19,6 +19,12 @@ class HotKeyManagerTests: QuickSpec {
                 let screenCommands = keyMapping.filter { $0[1].hasPrefix(CommandKey.focusScreenPrefix.rawValue) }
                 expect(screenCommands.count).to(equal(7))
             }
+
+            it("registers a handler for the reset layouts command") {
+                let keyMapping = HotKeyManager<SIApplication>.hotKeyNameToDefaultsKey()
+                let resetCommands = keyMapping.filter { $0[1] == CommandKey.resetLayouts.rawValue }
+                expect(resetCommands.count).to(equal(1))
+            }
         }
     }
 }
