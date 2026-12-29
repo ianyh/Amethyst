@@ -234,6 +234,66 @@ class UserConfigurationTests: QuickSpec {
                 }
             }
 
+            context("reads the key") {
+                let defaultConfiguration = JSON(["test": ["mod": "mod1", "key": "z"]])
+                let modifiers: AMModifierFlags = [.control, .shift]
+
+                func register(yaml: String) throws -> TestHotKeyRegistrar {
+                    let configuration = UserConfiguration(storage: TestConfigurationStorage())
+                    configuration.configurationYAML = try Yams.load(yaml: yaml) as? [String: Any]
+                    configuration.defaultConfiguration = defaultConfiguration
+                    configuration.modifier1 = .command
+                    configuration.modifier2 = modifiers
+
+                    let registrar = TestHotKeyRegistrar()
+                    configuration.constructCommand(for: registrar, commandKey: "test", handler: {})
+                    return registrar
+                }
+
+                it("from a number without quotes in YAML") {
+                    for number in 0...9 {
+                        let registrar = try register(yaml: "test:\n  mod: mod2\n  key: \(number)")
+
+                        expect(registrar.keyString).to(equal("\(number)"))
+                        expect(registrar.modifiers).to(equal(modifiers))
+                        expect(registrar.override).to(beTrue())
+                    }
+                }
+
+                it("from a number without quotes in JSON") {
+                    let configuration = UserConfiguration(storage: TestConfigurationStorage())
+                    configuration.configurationJSON = JSON(parseJSON: #"{"test": {"mod": "mod2", "key": 1}}"#)
+                    configuration.defaultConfiguration = defaultConfiguration
+                    configuration.modifier2 = modifiers
+
+                    let registrar = TestHotKeyRegistrar()
+                    configuration.constructCommand(for: registrar, commandKey: "test", handler: {})
+
+                    expect(registrar.keyString).to(equal("1"))
+                    expect(registrar.modifiers).to(equal(modifiers))
+                    expect(registrar.override).to(beTrue())
+                }
+
+                it("from a string in YAML") {
+                    for (value, key) in ["'1'": "1", "\"0\"": "0", "a": "a", "space": "space", "','": ","] {
+                        let registrar = try register(yaml: "test:\n  mod: mod2\n  key: \(value)")
+
+                        expect(registrar.keyString).to(equal(key))
+                        expect(registrar.modifiers).to(equal(modifiers))
+                        expect(registrar.override).to(beTrue())
+                    }
+                }
+
+                it("as nothing when the command is disabled in YAML") {
+                    let registrar = try register(yaml: "test: false")
+
+                    expect(registrar.defaultsKey).to(equal("test"))
+                    expect(registrar.keyString).to(beNil())
+                    expect(registrar.modifiers).to(beNil())
+                    expect(registrar.override).to(beTrue())
+                }
+            }
+
             it("does not crash for malformed commands") {
                 var configuration = UserConfiguration(storage: TestConfigurationStorage())
                 let localConfiguration: [String: Any] = [
