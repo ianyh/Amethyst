@@ -70,6 +70,7 @@
 "Disable global tiling" = "全体の自動配置をオフにする";
 "Toggle new windows to main pane sending" = "新規ウインドウをメインに置くか切り替える";
 "Select %@ layout" = "「%@」を選択";
+"Reset layouts" = "レイアウトをリセット";
 "Relaunch Amethyst" = "Amethystを再起動";
 
 /* Layout names */
