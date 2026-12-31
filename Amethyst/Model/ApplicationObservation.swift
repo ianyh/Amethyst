@@ -278,6 +278,21 @@ struct ApplicationObservation<Delegate: ApplicationObservationDelegate> {
                     self.handle(notification: notification, window: window)
                 }
             }
+        case .applicationActivated:
+            success = application.observe(notification: notification.string) { _ in
+                DispatchQueue.main.async {
+                    self.handleApplicationActivated()
+                }
+            }
+        case .focusedWindowChanged:
+            success = application.observe(notification: notification.string) { _ in
+                DispatchQueue.main.async {
+                    guard let focusedWindow = Window.currentlyFocused() else {
+                        return
+                    }
+                    self.handle(notification: notification, window: focusedWindow)
+                }
+            }
         default:
             success = application.observe(notification: notification.string) { element in
                 guard let window = Window(element: element) else {
@@ -321,6 +336,14 @@ struct ApplicationObservation<Delegate: ApplicationObservationDelegate> {
         notifications.forEach { application.unobserve(notification: $0.string, window: window) }
     }
 
+    private func handleApplicationActivated() {
+        log.debug("""
+        Received notification for application: \(application.title() ?? "<unknown>") (\(application.pid()))
+            notification: \(Notification.applicationActivated)
+        """)
+        delegate?.applicationDidActivate(application)
+    }
+
     private func handle(notification: Notification, window: Window) {
         log.debug("""
         Received notification for window: \(window)
@@ -337,10 +360,7 @@ struct ApplicationObservation<Delegate: ApplicationObservationDelegate> {
         case .windowMiniaturized:
             delegate?.application(application, didRemoveWindow: window)
         case .focusedWindowChanged:
-            guard let focusedWindow = Window.currentlyFocused() else {
-                return
-            }
-            delegate?.application(application, didFocusWindow: focusedWindow)
+            delegate?.application(application, didFocusWindow: window)
         case .applicationActivated:
             delegate?.applicationDidActivate(application)
         case .windowMoved:
