@@ -30,6 +30,56 @@ private final class TestDelegate: ScreenManagerDelegate {
 
 class ScreenManagerTests: QuickSpec {
     override func spec() {
+        describe("reflow requests") {
+            var scheduled: [() -> Void] = []
+            var reflows = 0
+            var requests: ReflowRequests!
+
+            beforeEach {
+                scheduled = []
+                reflows = 0
+                requests = ReflowRequests(schedule: { scheduled.append($0) })
+            }
+
+            func runScheduled() {
+                let pending = scheduled
+                scheduled = []
+                pending.forEach { $0() }
+            }
+
+            it("serves requests made before the scheduled reflow runs with that one reflow") {
+                expect(requests.request { reflows += 1 }).to(beTrue())
+                expect(requests.request { reflows += 1 }).to(beFalse())
+                expect(requests.request { reflows += 1 }).to(beFalse())
+                expect(scheduled.count).to(equal(1))
+
+                runScheduled()
+
+                expect(reflows).to(equal(1))
+            }
+
+            it("schedules a new reflow for a request made after the scheduled one ran") {
+                requests.request { reflows += 1 }
+                runScheduled()
+
+                expect(requests.request { reflows += 1 }).to(beTrue())
+                runScheduled()
+
+                expect(reflows).to(equal(2))
+            }
+
+            it("schedules a new reflow for a request made while the scheduled one is running") {
+                requests.request {
+                    reflows += 1
+                    requests.request { reflows += 1 }
+                }
+                runScheduled()
+                runScheduled()
+
+                expect(reflows).to(equal(2))
+            }
+        }
+
         describe("layout HUD") {
             func screenManager(with configuration: UserConfiguration, layoutKey: String = "tall") -> ScreenManager<TestDelegate> {
                 configuration.setLayoutKeys([layoutKey])
