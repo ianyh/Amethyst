@@ -1,0 +1,14 @@
+/* Class = "NSButtonCell"; title = "Resize windows using mouse"; ObjectID = "HHA-Vh-kIb"; */
+"HHA-Vh-kIb.title" = "マウスでウインドウのサイズを変更";
+
+/* Class = "NSButtonCell"; title = "Mouse follows focused windows"; ObjectID = "TxK-dN-e0P"; */
+"TxK-dN-e0P.title" = "フォーカスのあるウインドウにポインタを移す";
+
+/* Class = "NSTextFieldCell"; title = "Mouse:"; ObjectID = "XCu-B3-rM2"; */
+"XCu-B3-rM2.title" = "マウス";
+
+/* Class = "NSButtonCell"; title = "Focus follows mouse"; ObjectID = "qfr-yK-eHB"; */
+"qfr-yK-eHB.title" = "ポインタの下のウインドウにフォーカスを移す";
+
+/* Class = "NSButtonCell"; title = "Swap windows using mouse"; ObjectID = "uXT-sp-FfQ"; */
+"uXT-sp-FfQ.title" = "マウスでウインドウを入れ替える";

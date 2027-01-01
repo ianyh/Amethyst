@@ -1,0 +1,29 @@
+/* Class = "NSTextFieldCell"; title = "Window Resize Interval:"; ObjectID = "2yM-aM-aV7"; */
+"2yM-aM-aV7.title" = "サイズ変更の単位";
+
+/* Class = "NSTextFieldCell"; title = "You must relaunch for changes to take effect"; ObjectID = "AwT-2l-YBR"; */
+"AwT-2l-YBR.title" = "変更は再起動後に反映されます。";
+
+/* Class = "NSTextFieldCell"; title = "Text Cell"; ObjectID = "GHa-qO-WJ2"; */
+"GHa-qO-WJ2.title" = "レイアウト";
+
+/* Class = "NSButtonCell"; title = "Relaunch Amethyst"; ObjectID = "L4e-Ct-jBn"; */
+"L4e-Ct-jBn.title" = "Amethystを再起動";
+
+/* Class = "NSButtonCell"; title = "Restore layouts on launch"; ObjectID = "Olr-n2-FUF"; */
+"Olr-n2-FUF.title" = "起動時にレイアウトを復元";
+
+/* Class = "NSTextFieldCell"; title = "%"; ObjectID = "Ryz-ML-0Fd"; */
+"Ryz-ML-0Fd.title" = "%";
+
+/* Class = "NSTextFieldCell"; placeholderString = "5"; ObjectID = "ens-ER-ZXO"; */
+"ens-ER-ZXO.placeholderString" = "5";
+
+/* Class = "NSTextFieldCell"; title = "5"; ObjectID = "ens-ER-ZXO"; */
+"ens-ER-ZXO.title" = "5";
+
+/* Class = "NSButtonCell"; title = "Open Custom Layouts Folder"; ObjectID = "mK8-Rt-3Ln"; */
+"mK8-Rt-3Ln.title" = "カスタムレイアウトのフォルダを開く";
+
+/* Class = "NSTextFieldCell"; title = "General:"; ObjectID = "oS2-EX-GQs"; */
+"oS2-EX-GQs.title" = "一般";

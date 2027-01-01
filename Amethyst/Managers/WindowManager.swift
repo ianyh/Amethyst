@@ -393,8 +393,9 @@ extension WindowManager {
 
         for screenManager in screens.screenManagers {
             let isEnabled = userConfiguration.sendNewWindowsToMainPane()
-            let statusText = isEnabled ? "On" : "Off"
-            let title = "New Windows to Main Pane: \(statusText)"
+            let title = isEnabled
+                ? String(localized: "New Windows to Main Pane: On")
+                : String(localized: "New Windows to Main Pane: Off")
             screenManager.displayCustomHUD(title: title)
         }
     }
@@ -406,8 +407,9 @@ extension WindowManager {
 
         for screenManager in screens.screenManagers {
             let currentCount = userConfiguration.windowMaxCount() ?? 0
-            let countText = currentCount == 0 ? "Unlimited" : "\(currentCount)"
-            let title = "Window Max Count: \(countText)"
+            let title = currentCount == 0
+                ? String(localized: "Window Max Count: Unlimited")
+                : String(localized: "Window Max Count: \(currentCount)")
             screenManager.displayCustomHUD(title: title)
         }
     }

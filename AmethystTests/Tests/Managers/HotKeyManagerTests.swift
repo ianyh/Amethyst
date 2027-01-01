@@ -20,10 +20,17 @@ class HotKeyManagerTests: QuickSpec {
                 expect(screenCommands.count).to(equal(7))
             }
 
+            it("keeps layout shortcut keys independent of their display names") {
+                let keyMapping = HotKeyManager<SIApplication>.hotKeyNameToDefaultsKey()
+                let title = keyMapping.first { $0[1] == "select-tall-layout" }?.first
+                expect(title).to(contain(TallLayout<TestWindow>.layoutName))
+            }
+
             it("registers a handler for the reset layouts command") {
                 let keyMapping = HotKeyManager<SIApplication>.hotKeyNameToDefaultsKey()
                 let resetCommands = keyMapping.filter { $0[1] == CommandKey.resetLayouts.rawValue }
                 expect(resetCommands.count).to(equal(1))
+                expect(resetCommands.first?.first).to(equal(String(localized: "Reset layouts")))
             }
         }
     }
