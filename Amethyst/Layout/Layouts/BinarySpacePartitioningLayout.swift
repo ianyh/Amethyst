@@ -192,13 +192,25 @@ class BinarySpacePartitioningLayout<Window: WindowType>: StatefulLayout<Window> 
         try container.encode(rootNode, forKey: .rootNode)
     }
 
-    private func constructInitialTreeWithWindows(_ windows: [LayoutWindow<Window>]) {
-        for window in windows {
-            guard rootNode.findWindowID(window.id) == nil else {
-                continue
-            }
+    private func reconcileTree(with windows: [LayoutWindow<Window>], windowIDMap: [WindowID: LayoutWindow<Window>]) {
+        var treeWindowIDs = Set<WindowID>()
 
+        for windowID in rootNode.orderedWindowIDs() {
+            if windowIDMap[windowID] == nil {
+                log.info("Pruning stale window from BSP tree: \(windowID)")
+                rootNode.removeWindowID(windowID)
+            } else {
+                treeWindowIDs.insert(windowID)
+            }
+        }
+
+        if let focusedWindowID = lastKnownFocusedWindowID, windowIDMap[focusedWindowID] == nil {
+            lastKnownFocusedWindowID = nil
+        }
+
+        for window in windows where !treeWindowIDs.contains(window.id) {
             rootNode.insertWindowIDAtEnd(window.id)
+            treeWindowIDs.insert(window.id)
 
             if window.isFocused {
                 lastKnownFocusedWindowID = window.id
@@ -301,15 +313,13 @@ class BinarySpacePartitioningLayout<Window: WindowType>: StatefulLayout<Window> 
             return []
         }
 
-        if rootNode.left == nil && rootNode.right == nil {
-            constructInitialTreeWithWindows(windows)
-        }
-
         let windowIDMap: [WindowID: LayoutWindow<Window>] = windows.reduce([:]) { (windowMap, window) -> [WindowID: LayoutWindow<Window>] in
             var mutableWindowMap = windowMap
             mutableWindowMap[window.id] = window
             return mutableWindowMap
         }
+
+        reconcileTree(with: windows, windowIDMap: windowIDMap)
 
         let baseFrame = screen.adjustedFrame()
         var ret: [FrameAssignmentOperation<Window>] = []

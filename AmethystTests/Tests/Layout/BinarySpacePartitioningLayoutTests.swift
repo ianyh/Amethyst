@@ -562,7 +562,15 @@ class BinarySpacePartitioningLayoutTests: QuickSpec {
 
                     layout.updateWithChange(.remove(window: windows[1]))
 
-                    assignments = layout.frameAssignments(windowSet, on: screen)!
+                    let remainingWindows = [windows[0], windows[2], windows[3]]
+                    let remainingWindowSet = WindowSet<TestWindow>(
+                        windows: remainingWindows.map { LayoutWindow<TestWindow>(id: $0.id(), frame: $0.frame(), isFocused: false) },
+                        isWindowWithIDActive: { _ in return true },
+                        isWindowWithIDFloating: { _ in return false },
+                        windowForID: { id in return remainingWindows.first { $0.id() == id } }
+                    )
+
+                    assignments = layout.frameAssignments(remainingWindowSet, on: screen)!
                     expectedFrames = [
                         CGRect(x: 0, y: 0, width: 1000, height: 1000),
                         CGRect(x: 1000, y: 0, width: 1000, height: 500),
@@ -630,6 +638,165 @@ class BinarySpacePartitioningLayoutTests: QuickSpec {
                     CGRect(x: 1500, y: 500, width: 500, height: 500)
                 ]
                 expect(assignments.frames()).to(equal(expectedFrames), description: assignments.description(withExpectedFrames: expectedFrames))
+            }
+
+            describe("reconciling stale and missing windows") {
+                let makeWindowSet = { (windows: [TestWindow]) -> WindowSet<TestWindow> in
+                    WindowSet<TestWindow>(
+                        windows: windows.map { LayoutWindow<TestWindow>(id: $0.id(), frame: $0.frame(), isFocused: $0.isFocused()) },
+                        isWindowWithIDActive: { _ in return true },
+                        isWindowWithIDFloating: { _ in return false },
+                        windowForID: { id in return windows.first { $0.id() == id } }
+                    )
+                }
+
+                it("prunes a stale window so the remaining window takes the full screen") {
+                    let screen = TestScreen(frame: CGRect(origin: .zero, size: CGSize(width: 2000, height: 1000)))
+                    TestScreen.availableScreens = [screen]
+
+                    let first = TestWindow(element: nil)!
+                    let second = TestWindow(element: nil)!
+
+                    let layout = BinarySpacePartitioningLayout<TestWindow>()
+                    layout.updateWithChange(.add(window: first))
+                    layout.updateWithChange(.add(window: second))
+
+                    let assignments = layout.frameAssignments(makeWindowSet([second]), on: screen)!
+                    expect(assignments.frames()).to(equal([CGRect(x: 0, y: 0, width: 2000, height: 1000)]))
+                    expect(assignments.map { $0.frameAssignment.window.id }).to(equal([second.id()]))
+                }
+
+                it("gives a newly launched window the full screen when the previous sole window disappeared without removal") {
+                    let screen = TestScreen(frame: CGRect(origin: .zero, size: CGSize(width: 2000, height: 1000)))
+                    TestScreen.availableScreens = [screen]
+
+                    let first = TestWindow(element: nil)!
+                    let second = TestWindow(element: nil)!
+
+                    let layoutWithoutAdd = BinarySpacePartitioningLayout<TestWindow>()
+                    layoutWithoutAdd.updateWithChange(.add(window: first))
+
+                    let assignmentsWithoutAdd = layoutWithoutAdd.frameAssignments(makeWindowSet([second]), on: screen)!
+                    expect(assignmentsWithoutAdd.frames()).to(equal([CGRect(x: 0, y: 0, width: 2000, height: 1000)]))
+                    expect(assignmentsWithoutAdd.map { $0.frameAssignment.window.id }).to(equal([second.id()]))
+
+                    let layoutWithAdd = BinarySpacePartitioningLayout<TestWindow>()
+                    layoutWithAdd.updateWithChange(.add(window: first))
+                    layoutWithAdd.updateWithChange(.add(window: second))
+
+                    let assignmentsWithAdd = layoutWithAdd.frameAssignments(makeWindowSet([second]), on: screen)!
+                    expect(assignmentsWithAdd.frames()).to(equal([CGRect(x: 0, y: 0, width: 2000, height: 1000)]))
+                    expect(assignmentsWithAdd.map { $0.frameAssignment.window.id }).to(equal([second.id()]))
+                }
+
+                it("inserts live windows missing from a multi-window tree") {
+                    let screen = TestScreen(frame: CGRect(origin: .zero, size: CGSize(width: 2000, height: 1000)))
+                    TestScreen.availableScreens = [screen]
+
+                    let first = TestWindow(element: nil)!
+                    let second = TestWindow(element: nil)!
+                    let third = TestWindow(element: nil)!
+
+                    let layout = BinarySpacePartitioningLayout<TestWindow>()
+                    layout.updateWithChange(.add(window: first))
+                    layout.updateWithChange(.add(window: second))
+
+                    let assignments = layout.frameAssignments(makeWindowSet([first, second, third]), on: screen)!
+                    let expectedFrames = [
+                        CGRect(x: 0, y: 0, width: 1000, height: 1000),
+                        CGRect(x: 1000, y: 0, width: 1000, height: 500),
+                        CGRect(x: 1000, y: 500, width: 1000, height: 500)
+                    ]
+                    expect(assignments.frames()).to(equal(expectedFrames), description: assignments.description(withExpectedFrames: expectedFrames))
+                    expect(assignments.map { $0.frameAssignment.window.id }).to(equal([first.id(), second.id(), third.id()]))
+                }
+
+                it("replaces the tree cleanly when all existing windows are stale") {
+                    let screen = TestScreen(frame: CGRect(origin: .zero, size: CGSize(width: 2000, height: 1000)))
+                    TestScreen.availableScreens = [screen]
+
+                    let first = TestWindow(element: nil)!
+                    let second = TestWindow(element: nil)!
+                    let third = TestWindow(element: nil)!
+                    let fourth = TestWindow(element: nil)!
+
+                    let layout = BinarySpacePartitioningLayout<TestWindow>()
+                    layout.updateWithChange(.add(window: first))
+                    layout.updateWithChange(.add(window: second))
+
+                    let singleAssignments = layout.frameAssignments(makeWindowSet([third]), on: screen)!
+                    expect(singleAssignments.frames()).to(equal([CGRect(x: 0, y: 0, width: 2000, height: 1000)]))
+                    expect(singleAssignments.map { $0.frameAssignment.window.id }).to(equal([third.id()]))
+
+                    layout.updateWithChange(.add(window: fourth))
+                    let splitAssignments = layout.frameAssignments(makeWindowSet([third, fourth]), on: screen)!
+                    expect(splitAssignments.frames()).to(equal([
+                        CGRect(x: 0, y: 0, width: 1000, height: 1000),
+                        CGRect(x: 1000, y: 0, width: 1000, height: 1000)
+                    ]))
+                }
+
+                it("preserves the tree when frameAssignments is called with an empty window set") {
+                    let screen = TestScreen(frame: CGRect(origin: .zero, size: CGSize(width: 2000, height: 1000)))
+                    TestScreen.availableScreens = [screen]
+
+                    let first = TestWindow(element: nil)!
+                    let second = TestWindow(element: nil)!
+                    let third = TestWindow(element: nil)!
+
+                    let layout = BinarySpacePartitioningLayout<TestWindow>()
+                    layout.updateWithChange(.add(window: first))
+                    layout.updateWithChange(.add(window: second))
+                    layout.updateWithChange(.focusChanged(window: first))
+                    layout.updateWithChange(.add(window: third))
+
+                    let initialAssignments = layout.frameAssignments(makeWindowSet([first, second, third]), on: screen)!
+                    let emptyAssignments = layout.frameAssignments(makeWindowSet([]), on: screen)!
+                    expect(emptyAssignments).to(beEmpty())
+
+                    let restoredAssignments = layout.frameAssignments(makeWindowSet([first, second, third]), on: screen)!
+                    expect(restoredAssignments.frames()).to(equal(initialAssignments.frames()))
+                    expect(restoredAssignments.map { $0.frameAssignment.window.id }).to(equal(initialAssignments.map { $0.frameAssignment.window.id }))
+                }
+
+                it("preserves tree topology across repeated reflows when windows match") {
+                    let screen = TestScreen(frame: CGRect(origin: .zero, size: CGSize(width: 2000, height: 1000)))
+                    TestScreen.availableScreens = [screen]
+
+                    let first = TestWindow(element: nil)!
+                    let second = TestWindow(element: nil)!
+                    let third = TestWindow(element: nil)!
+
+                    let layout = BinarySpacePartitioningLayout<TestWindow>()
+                    layout.updateWithChange(.add(window: first))
+                    layout.updateWithChange(.add(window: second))
+                    layout.updateWithChange(.focusChanged(window: first))
+                    layout.updateWithChange(.add(window: third))
+
+                    let firstPass = layout.frameAssignments(makeWindowSet([first, second, third]), on: screen)!
+                    let secondPass = layout.frameAssignments(makeWindowSet([first, second, third]), on: screen)!
+
+                    expect(secondPass.frames()).to(equal(firstPass.frames()))
+                    expect(secondPass.map { $0.frameAssignment.window.id }).to(equal(firstPass.map { $0.frameAssignment.window.id }))
+                }
+
+                it("clears lastKnownFocusedWindowID when the focused window is pruned as stale") {
+                    let screen = TestScreen(frame: CGRect(origin: .zero, size: CGSize(width: 2000, height: 1000)))
+                    TestScreen.availableScreens = [screen]
+
+                    let first = TestWindow(element: nil)!
+                    let second = TestWindow(element: nil)!
+
+                    let layout = BinarySpacePartitioningLayout<TestWindow>()
+                    layout.updateWithChange(.add(window: first))
+                    layout.updateWithChange(.focusChanged(window: first))
+                    layout.updateWithChange(.add(window: second))
+
+                    expect(layout.layoutDescription).to(contain(first.id()))
+
+                    _ = layout.frameAssignments(makeWindowSet([second]), on: screen)
+                    expect(layout.layoutDescription).to(equal("nil"))
+                }
             }
         }
 
