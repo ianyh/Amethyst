@@ -440,7 +440,12 @@ class UserConfiguration: NSObject {
 
     func constructCommand(for hotKeyRegistrar: HotKeyRegistrar, commandKey: String, handler: @escaping HotKeyHandler) {
         var override = false
-        var command: [String: String]? = configurationValue(forKeyValue: commandKey, fallbackToDefault: false)
+        var localCommand: [String: Any]? = configurationValue(forKeyValue: commandKey, fallbackToDefault: false)
+        // A digit without quotes is parsed as a number
+        if let number = localCommand?[ConfigurationKey.commandKey.rawValue] as? Int {
+            localCommand?[ConfigurationKey.commandKey.rawValue] = String(number)
+        }
+        var command = localCommand as? [String: String]
         if command != nil {
             override = true
         } else if let enabled: Bool = configurationValue(forKeyValue: commandKey, fallbackToDefault: false), !enabled {
