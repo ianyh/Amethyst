@@ -278,7 +278,7 @@ floating: []
 # Boolean flag determining behavior of the floating list. true if the applications should be floating and all others tiled. false if the applications should be tiled and all others floating (default true).
 floating-is-blacklist: true
 
-# true if screen frames should exclude the status bar. false if the screen frames should include the status bar (default false).
+# false (default) leaves room for the visible menu bar and Dock. true uses the full screen bounds, including both areas.
 ignore-menu-bar: false
 
 # true if menu bar icon should be hidden (default false).
