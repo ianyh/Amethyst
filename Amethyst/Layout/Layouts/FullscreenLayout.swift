@@ -6,10 +6,11 @@
 //  Copyright © 2015 Ian Ynda-Hummel. All rights reserved.
 //
 
+import Foundation
 import Silica
 
 class FullscreenLayout<Window: WindowType>: Layout<Window> {
-    override static var layoutName: String { return "Fullscreen" }
+    override static var layoutName: String { return String(localized: "Fullscreen") }
     override static var layoutKey: String { return "fullscreen" }
 
     override var layoutDescription: String { return "" }

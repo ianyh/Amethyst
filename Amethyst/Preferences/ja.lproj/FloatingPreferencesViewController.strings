@@ -1,0 +1,47 @@
+/* Class = "NSTextFieldCell"; title = "Floating for the selected application will be restricted to the windows with titles matching the list above."; ObjectID = "0n3-tw-VMA"; */
+"0n3-tw-VMA.title" = "このアプリでは、タイトルが上のリストに一致するウインドウだけに設定を適用します。";
+
+/* Class = "NSBox"; title = "Box"; ObjectID = "8B5-OE-QRo"; */
+"8B5-OE-QRo.title" = "ボックス";
+
+/* Class = "NSTextFieldCell"; title = "Text Cell"; ObjectID = "FXn-uF-EOx"; */
+"FXn-uF-EOx.title" = "アプリ";
+
+/* Class = "NSTextFieldCell"; title = "This option is recommended to avoid tiling dialogs for some applications."; ObjectID = "GHB-Qd-gAx"; */
+"GHB-Qd-gAx.title" = "一部のアプリでダイアログを自動配置から除外するには、この設定をオンにしてください。";
+
+/* Class = "NSTextFieldCell"; title = "No Application Selected"; ObjectID = "JQ7-XU-Edg"; */
+"JQ7-XU-Edg.title" = "アプリが未選択です";
+
+/* Class = "NSTextFieldCell"; title = "Text Cell"; ObjectID = "Jgu-cx-aQv"; */
+"Jgu-cx-aQv.title" = "ウインドウのタイトル";
+
+/* Class = "NSBox"; title = "Box"; ObjectID = "KqU-3F-KwY"; */
+"KqU-3F-KwY.title" = "ボックス";
+
+/* Class = "NSTextFieldCell"; title = "General:"; ObjectID = "OZb-cJ-WUP"; */
+"OZb-cJ-WUP.title" = "小さなウインドウ";
+
+/* Class = "NSMenuItem"; title = "Automatically float applications listed"; ObjectID = "dBv-SS-kCX"; */
+"dBv-SS-kCX.title" = "リストのアプリを自動配置の対象外にする";
+
+/* Class = "NSBox"; title = "Window Title Restrictions"; ObjectID = "iHL-Zc-7k5"; */
+"iHL-Zc-7k5.title" = "ウインドウのタイトルで絞り込む";
+
+/* Class = "NSButtonCell"; title = "Float small windows"; ObjectID = "phj-M8-HfQ"; */
+"phj-M8-HfQ.title" = "自動配置から除外";
+
+/* Class = "NSTextFieldCell"; title = "All Windows"; ObjectID = "q1g-cs-yOQ"; */
+"q1g-cs-yOQ.title" = "すべてのウインドウ";
+
+/* Class = "NSTextFieldCell"; title = "smaller than"; ObjectID = "sWs-Th-002"; */
+"sWs-Th-002.title" = "縦横とも";
+
+/* Class = "NSTextFieldCell"; title = "px"; ObjectID = "sWs-Th-014"; */
+"sWs-Th-014.title" = "px 未満";
+
+/* Class = "NSTextFieldCell"; title = "Floating an application means that windows from that application will automatically be treated as floating. Windows can still manually be tiled or floated by toggling their floating state."; ObjectID = "ynm-bG-Bg4"; */
+"ynm-bG-Bg4.title" = "対象外のアプリでは、ウインドウを開いても自動で並びません。ウインドウごとに自動配置のオンとオフを切り替えることもできます。";
+
+/* Class = "NSMenuItem"; title = "Automatically float all applications except those listed"; ObjectID = "zy1-GY-HeS"; */
+"zy1-GY-HeS.title" = "リストのアプリだけを自動配置する";

@@ -6,6 +6,7 @@
 //  Copyright © 2015 Ian Ynda-Hummel. All rights reserved.
 //
 
+import Foundation
 import Silica
 
 class WidescreenTallLayout<Window: WindowType>: Layout<Window> {
@@ -115,12 +116,12 @@ extension WidescreenTallLayout: PanedLayout {
 
 class WidescreenTallLayoutLeft<Window: WindowType>: WidescreenTallLayout<Window> {
     override class var isRight: Bool { return false }
-    override static var layoutName: String { return "Widescreen Tall" }
+    override static var layoutName: String { return String(localized: "Widescreen Tall") }
     override static var layoutKey: String { return "widescreen-tall" }
 }
 
 class WidescreenTallLayoutRight<Window: WindowType>: WidescreenTallLayout<Window> {
     override class var isRight: Bool { return true }
-    override static var layoutName: String { return "Widescreen Tall Right" }
+    override static var layoutName: String { return String(localized: "Widescreen Tall Right") }
     override static var layoutKey: String { return "widescreen-tall-right" }
 }

@@ -1,0 +1,113 @@
+/* Class = "NSTextFieldCell"; title = "Window Minimum Width:"; ObjectID = "0ju-6y-OxU"; */
+"0ju-6y-OxU.title" = "ウインドウの最小幅";
+
+/* Class = "NSButtonCell"; title = "Follow thrown windows between spaces"; ObjectID = "1GI-LA-8ET"; */
+"1GI-LA-8ET.title" = "移動先の操作スペースに切り替える";
+
+/* Class = "NSTextFieldCell"; title = "When enabled, margins will not be applied on fullscreen layout or when there is only one window"; ObjectID = "4nQ-Bx-cFB"; */
+"4nQ-Bx-cFB.title" = "フルスクリーンを選んだときや、ウインドウが1つだけのときは余白をなくします。";
+
+/* Class = "NSButtonCell"; title = "Enabled"; ObjectID = "59W-1k-G1j"; */
+"59W-1k-G1j.title" = "余白を設ける";
+
+/* Class = "NSButtonCell"; title = "Disable screen padding on built-in display"; ObjectID = "9Vr-QQ-tmB"; */
+"9Vr-QQ-tmB.title" = "内蔵画面では画面端の余白をなくす";
+
+/* Class = "NSButtonCell"; title = "Start with tiling disabled"; ObjectID = "A9W-Ze-p4M"; */
+"A9W-Ze-p4M.title" = "起動時は自動配置をオフにする";
+
+/* Class = "NSTextFieldCell"; title = "px"; ObjectID = "Cim-aU-dOb"; */
+"Cim-aU-dOb.title" = "px";
+
+/* Class = "NSTextFieldCell"; title = "Screen Padding:"; ObjectID = "HDC-ka-f0i"; */
+"HDC-ka-f0i.title" = "画面端の余白";
+
+/* Class = "NSTextFieldCell"; title = "px"; ObjectID = "HYL-Bb-2dr"; */
+"HYL-Bb-2dr.title" = "px";
+
+/* Class = "NSTextFieldCell"; placeholderString = "0"; ObjectID = "KNK-Rf-z97"; */
+"KNK-Rf-z97.placeholderString" = "0";
+
+/* Class = "NSTextFieldCell"; title = "0"; ObjectID = "KNK-Rf-z97"; */
+"KNK-Rf-z97.title" = "0";
+
+/* Class = "NSButtonCell"; title = "Ignore menu bars"; ObjectID = "LKn-n5-1ay"; */
+"LKn-n5-1ay.title" = "メニューバーを無視";
+
+/* Class = "NSTextFieldCell"; title = "Window Margins:"; ObjectID = "LnD-6G-RSL"; */
+"LnD-6G-RSL.title" = "ウインドウの余白";
+
+/* Class = "NSTextFieldCell"; title = "px"; ObjectID = "Lpd-Mr-7br"; */
+"Lpd-Mr-7br.title" = "px";
+
+/* Class = "NSTextFieldCell"; title = "px"; ObjectID = "POe-gx-hyp"; */
+"POe-gx-hyp.title" = "px";
+
+/* Class = "NSTextFieldCell"; title = "px"; ObjectID = "Qfs-D0-k4Z"; */
+"Qfs-D0-k4Z.title" = "px";
+
+/* Class = "NSButtonCell"; title = "Hide menu bar icon"; ObjectID = "Tdh-J4-2ut"; */
+"Tdh-J4-2ut.title" = "メニューバーのアイコンを隠す";
+
+/* Class = "NSButtonCell"; title = "Display layout when changing layouts"; ObjectID = "UVr-KG-wFB"; */
+"UVr-KG-wFB.title" = "レイアウトの変更時に名前を表示";
+
+/* Class = "NSTextFieldCell"; placeholderString = "0"; ObjectID = "V9T-4b-d2u"; */
+"V9T-4b-d2u.placeholderString" = "0";
+
+/* Class = "NSTextFieldCell"; title = "0"; ObjectID = "V9T-4b-d2u"; */
+"V9T-4b-d2u.title" = "0";
+
+/* Class = "NSTextFieldCell"; placeholderString = "0"; ObjectID = "WdP-se-3sK"; */
+"WdP-se-3sK.placeholderString" = "0";
+
+/* Class = "NSTextFieldCell"; title = "0"; ObjectID = "WdP-se-3sK"; */
+"WdP-se-3sK.title" = "0";
+
+/* Class = "NSTextFieldCell"; title = "0"; ObjectID = "YGR-J5-VCh"; */
+"YGR-J5-VCh.title" = "0";
+
+/* Class = "NSButtonCell"; title = "Smart Window Margins"; ObjectID = "ZRJ-ZP-g2F"; */
+"ZRJ-ZP-g2F.title" = "余白を自動調整する";
+
+/* Class = "NSTextFieldCell"; title = "Heads Up Display:"; ObjectID = "dFS-Je-lML"; */
+"dFS-Je-lML.title" = "画面上の通知";
+
+/* Class = "NSTextFieldCell"; placeholderString = "0"; ObjectID = "dIm-1r-QMy"; */
+"dIm-1r-QMy.placeholderString" = "0";
+
+/* Class = "NSTextFieldCell"; title = "0"; ObjectID = "dIm-1r-QMy"; */
+"dIm-1r-QMy.title" = "0";
+
+/* Class = "NSTextFieldCell"; title = "0"; ObjectID = "h2u-LR-IWG"; */
+"h2u-LR-IWG.title" = "0";
+
+/* Class = "NSTextFieldCell"; title = "px"; ObjectID = "hSf-ej-InP"; */
+"hSf-ej-InP.title" = "px";
+
+/* Class = "NSTextFieldCell"; title = "Window Minimum Height:"; ObjectID = "mfB-fg-Gyl"; */
+"mfB-fg-Gyl.title" = "ウインドウの最小高さ";
+
+/* Class = "NSButtonCell"; title = "Notify when toggling new windows to main pane"; ObjectID = "new-win-hud-cell"; */
+"new-win-hud-cell.title" = "新しいウインドウの配置先を変えたときに通知";
+
+/* Class = "NSButtonCell"; title = "Display layout when changing spaces"; ObjectID = "o6e-e0-t64"; */
+"o6e-e0-t64.title" = "操作スペース移動時にレイアウト名を表示";
+
+/* Class = "NSTextFieldCell"; title = "General:"; ObjectID = "oHM-Bk-m8H"; */
+"oHM-Bk-m8H.title" = "一般";
+
+/* Class = "NSButtonCell"; title = "Send new windows to main pane"; ObjectID = "stG-cM-1bg"; */
+"stG-cM-1bg.title" = "新規ウインドウをメイン領域へ";
+
+/* Class = "NSTextFieldCell"; title = "Maximum Window Count:"; ObjectID = "tjT-rh-6Es"; */
+"tjT-rh-6Es.title" = "ウインドウの最大数";
+
+/* Class = "NSTextFieldCell"; title = "px"; ObjectID = "vw6-0c-vUA"; */
+"vw6-0c-vUA.title" = "px";
+
+/* Class = "NSTextFieldCell"; title = "0"; ObjectID = "w0U-n3-qzM"; */
+"w0U-n3-qzM.title" = "0";
+
+/* Class = "NSButtonCell"; title = "Notify when changing maximum window count"; ObjectID = "wnd-cnt-hud-cell"; */
+"wnd-cnt-hud-cell.title" = "ウインドウの最大数を変更したときに通知";

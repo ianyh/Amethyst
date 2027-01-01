@@ -41,7 +41,7 @@ class ScreenManagerTests: QuickSpec {
                 let configuration = UserConfiguration(storage: TestConfigurationStorage())
                 let content = screenManager(with: configuration).layoutHUDContent()
 
-                expect(content.title).to(equal("Tall"))
+                expect(content.title).to(equal(TallLayout<TestWindow>.layoutName))
                 expect(content.description).to(equal(""))
             }
 
@@ -61,12 +61,12 @@ class ScreenManagerTests: QuickSpec {
                 configuration.tilingEnabled = false
 
                 var content = screenManager(with: configuration, layoutKey: "bsp").layoutHUDContent()
-                expect(content.title).to(equal("Binary Space Partitioning"))
-                expect(content.description).to(equal("Tiling Disabled"))
+                expect(content.title).to(equal(BinarySpacePartitioningLayout<TestWindow>.layoutName))
+                expect(content.description).to(equal(String(localized: "Tiling Disabled")))
 
                 storage.set(true, forKey: .debugLayoutInfo)
                 content = screenManager(with: configuration, layoutKey: "bsp").layoutHUDContent()
-                expect(content.description).to(equal("Tiling Disabled"))
+                expect(content.description).to(equal(String(localized: "Tiling Disabled")))
             }
         }
 
