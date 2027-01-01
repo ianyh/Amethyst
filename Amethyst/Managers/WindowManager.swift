@@ -61,9 +61,10 @@ final class WindowManager<Application: ApplicationType>: NSObject, Codable {
     private var applications: [pid_t: AnyApplication<Application>] = [:]
     private var applicationObservations: [pid_t: UndeterminedApplication] = [:]
     private var screens: Screens
-    private let windows = Windows()
+    let windows = Windows()
     private var lastReflowTime = Date()
     private var lastFocusDate: Date?
+    private var lastFocusedWindowID: Window.WindowID?
     private var pendingTabDetection: [Window.WindowID: Window] = [:]
     private var earlyFocusedWindows: Set<Window.WindowID> = []
     private var eventQueue: [PendingEvent] = []
@@ -114,11 +115,14 @@ final class WindowManager<Application: ApplicationType>: NSObject, Codable {
     }
 
     deinit {
+        applicationObservations.values.forEach { $0.invalidate() }
+        applicationObservations.removeAll()
         NSWorkspace.shared.notificationCenter.removeObserver(self)
         NotificationCenter.default.removeObserver(self)
     }
 
     func reset() {
+        lastFocusedWindowID = nil
         screens = Screens()
         reevaluateWindows()
         screens.updateScreens(windowManager: self)
@@ -132,6 +136,13 @@ final class WindowManager<Application: ApplicationType>: NSObject, Codable {
     @objc func applicationActivated(_ sender: AnyObject) {
         guard let focusedWindow = Window.currentlyFocused(), let screen = focusedWindow.screen() else {
             return
+        }
+        if windows.isWindowTracked(focusedWindow), lastFocusedWindowID != focusedWindow.id() {
+            if let application = applicationWithPID(focusedWindow.pid()) {
+                refreshTrackedWindow(focusedWindow, application: application)
+            }
+            lastFocusedWindowID = focusedWindow.id()
+            distributeEventToScreen(screen, change: .focusChanged(window: focusedWindow))
         }
         markScreenForReflow(screen)
 //        doMouseFollowsFocus(focusedWindow: focusedWindow)
@@ -195,6 +206,7 @@ final class WindowManager<Application: ApplicationType>: NSObject, Codable {
 
         pendingTabDetection.removeAll()
         earlyFocusedWindows.removeAll()
+        lastFocusedWindowID = nil
 
         for runningApplication in NSWorkspace.shared.runningApplications {
             let pid = runningApplication.processIdentifier
@@ -329,6 +341,9 @@ extension WindowManager {
         log.debug("Removing window: \(window)")
         pendingTabDetection.removeValue(forKey: window.id())
         earlyFocusedWindows.remove(window.id())
+        if lastFocusedWindowID == window.id() {
+            lastFocusedWindowID = nil
+        }
         distributeEventToAllScreens(.remove(window: window))
         markAllScreensForReflow()
         windows.regenerateActiveIDCache()
@@ -618,6 +633,10 @@ extension WindowManager {
             }
         }
 
+        if window.isFocused() {
+            lastFocusedWindowID = window.id()
+        }
+
         markScreenForReflow(screen)
     }
 
@@ -861,6 +880,7 @@ extension WindowManager: ApplicationObservationDelegate {
             completeTabDetection(for: window, on: screen)
         } else if windows.isWindowTracked(window) {
             refreshTrackedWindow(window, application: application)
+            lastFocusedWindowID = window.id()
             distributeEventToScreen(screen, change: .focusChanged(window: window))
             markScreenForReflow(screen)
         } else {
