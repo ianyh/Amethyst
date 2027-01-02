@@ -27,8 +27,59 @@ enum MouseState<Window: WindowType> {
 /// MouseStateKeeper will need a few things to do its job effectively
 protocol MouseStateKeeperDelegate: AnyObject {
     associatedtype Window: WindowType
-    func recommendMainPaneRatio(_ ratio: CGFloat)
+    func recommendMainPaneRatio(_ ratio: CGFloat, on screen: Window.Screen)
     func swapDraggedWindowWithDropzone(_ draggedWindow: Window)
+}
+
+enum MouseDragDropAction<Window: WindowType>: Equatable {
+    case swap(Window, Window)
+    case reflow
+    case ignore
+}
+
+enum MouseLayoutInteraction {
+    /// Returns the main-pane ratio to apply on resize completion, or `nil` when the layout does not assign a frame to the window (such as floating layout).
+    static func resizedMainPaneRatio<Window: WindowType>(
+        for window: Window,
+        in layout: Layout<Window>,
+        windowSet: WindowSet<Window>,
+        on screen: Window.Screen
+    ) -> CGFloat? {
+        guard let oldFrame = layout.assignedFrame(window, of: windowSet, on: screen) else {
+            return nil
+        }
+
+        return layout is PanedLayout ? oldFrame.impliedMainPaneRatio(windowFrame: window.frame()) : 1
+    }
+
+    /// Resolves what should happen when a dragged window is released at `pointerLocation`.
+    static func dropAction<Window: WindowType>(
+        for draggedWindow: Window,
+        at pointerLocation: CGPoint,
+        in layout: Layout<Window>?,
+        windowSet: WindowSet<Window>,
+        on screen: Window.Screen
+    ) -> MouseDragDropAction<Window> {
+        if let layout = layout,
+           let layoutWindow = layout.windowAtPoint(pointerLocation, of: windowSet, on: screen),
+           let framedWindow = windowSet.window(forID: layoutWindow.id) {
+            if draggedWindow == framedWindow {
+                return .reflow
+            }
+            return .swap(draggedWindow, framedWindow)
+        }
+
+        let activeWindows = windowSet.windows.compactMap { windowSet.window(forID: $0.id) }
+        if let secondWindow = WindowsInformation.alternateWindowForScreenAtPoint(pointerLocation, withWindows: activeWindows, butNot: draggedWindow) {
+            return .swap(draggedWindow, secondWindow)
+        }
+
+        if let layout = layout, layout.assignedFrame(draggedWindow, of: windowSet, on: screen) != nil {
+            return .reflow
+        }
+
+        return .ignore
+    }
 }
 
 /**
@@ -85,9 +136,9 @@ class MouseStateKeeper<Delegate: MouseStateKeeperDelegate> {
             case let .moving(draggedWindow):
                 self.state = .pointing // flip state first to prevent race condition
                 self.swapDraggedWindowWithDropzone(draggedWindow)
-            case let .resizing(_, ratio):
+            case let .resizing(screen, ratio):
                 self.state = .pointing
-                self.resizeFrameToDraggedWindowBorder(ratio)
+                self.resizeFrameToDraggedWindowBorder(ratio, on: screen)
             case .doneDragging:
                 self.state = .doneDragging(atTime: Date()) // reset the clock I guess
             case .clicking:
@@ -114,8 +165,8 @@ class MouseStateKeeper<Delegate: MouseStateKeeperDelegate> {
     }
 
     // Execute an action that was initiated by the observer and completed by the state keeper
-    func resizeFrameToDraggedWindowBorder(_ ratio: CGFloat) {
-        delegate?.recommendMainPaneRatio(ratio)
+    func resizeFrameToDraggedWindowBorder(_ ratio: CGFloat, on screen: Delegate.Window.Screen) {
+        delegate?.recommendMainPaneRatio(ratio, on: screen)
     }
 
     // Execute an action that was initiated by the observer and completed by the state keeper
