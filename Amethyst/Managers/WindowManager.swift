@@ -806,8 +806,8 @@ extension WindowManager {
 }
 
 extension WindowManager: MouseStateKeeperDelegate {
-    func recommendMainPaneRatio(_ ratio: CGFloat) {
-        guard let screenManager: ScreenManager<WindowManager<Application>> = focusedScreenManager() else { return }
+    func recommendMainPaneRatio(_ ratio: CGFloat, on screen: Screen) {
+        guard let screenManager = screenManager(for: screen) ?? focusedScreenManager() else { return }
 
         screenManager.updateCurrentLayout { layout in
             if let panedLayout = layout as? PanedLayout {
@@ -819,24 +819,27 @@ extension WindowManager: MouseStateKeeperDelegate {
     func swapDraggedWindowWithDropzone(_ draggedWindow: Window) {
         guard let screen = draggedWindow.screen() else { return }
 
-        let windows = activeWindows(on: screen)
-
         // need to flip mouse coordinate system to fit Amethyst https://stackoverflow.com/a/45289010/2063546
         let pointerLocation = Screen.convertFromCocoa(NSPointToCGPoint(NSEvent.mouseLocation))
 
-        if let screenManager: ScreenManager<WindowManager<Application>> = focusedScreenManager(), let layout = screenManager.currentLayout {
-            let windowSet = self.windows.windowSet(forActiveWindowsOnScreen: screen)
-            if let layoutWindow = layout.windowAtPoint(pointerLocation, of: windowSet, on: screen), let framedWindow = self.windows.window(withID: layoutWindow.id) {
-                executeTransition(.switchWindows(draggedWindow, framedWindow))
-                return
-            }
-        }
+        let screenManager = screenManager(for: screen) ?? focusedScreenManager()
+        let windowSet = self.windows.windowSet(forActiveWindowsOnScreen: screen)
+        let action = MouseLayoutInteraction.dropAction(
+            for: draggedWindow,
+            at: pointerLocation,
+            in: screenManager?.currentLayout,
+            windowSet: windowSet,
+            on: screen
+        )
 
-        // Ignore if there is no window at that point
-        guard let secondWindow = WindowsInformation.alternateWindowForScreenAtPoint(pointerLocation, withWindows: windows, butNot: draggedWindow) else {
-            return
+        switch action {
+        case let .swap(firstWindow, secondWindow):
+            executeTransition(.switchWindows(firstWindow, secondWindow))
+        case .reflow:
+            markAllScreensForReflow()
+        case .ignore:
+            break
         }
-        executeTransition(.switchWindows(draggedWindow, secondWindow))
     }
 }
 
@@ -923,18 +926,17 @@ extension WindowManager: ApplicationObservationDelegate {
         }
 
         guard
-            let screenManager: ScreenManager<WindowManager<Application>> = focusedScreenManager(),
+            let screenManager = screenManager(for: screen) ?? focusedScreenManager(),
             let layout = screenManager.currentLayout,
-            layout is PanedLayout
+            let ratio = MouseLayoutInteraction.resizedMainPaneRatio(
+                for: window,
+                in: layout,
+                windowSet: windows.windowSet(forActiveWindowsOnScreen: screen),
+                on: screen
+            )
         else {
             return
         }
-
-        guard let oldFrame = layout.assignedFrame(window, of: windows.windowSet(forActiveWindowsOnScreen: screen), on: screen) else {
-            return
-        }
-
-        let ratio = oldFrame.impliedMainPaneRatio(windowFrame: window.frame())
 
         switch mouseStateKeeper.state {
         case .dragging, .resizing:
@@ -945,14 +947,7 @@ extension WindowManager: ApplicationObservationDelegate {
             let dragEndInterval = Date().timeIntervalSince(lmbUpMoment)
             if dragEndInterval < mouseStateKeeper.dragRaceThresholdSeconds {
                 mouseStateKeeper.state = .pointing // flip state first to prevent race condition
-
-                if let screenManager: ScreenManager<WindowManager<Application>> = focusedScreenManager() {
-                    screenManager.updateCurrentLayout { layout in
-                        if let panedLayout = layout as? PanedLayout {
-                            panedLayout.recommendMainPaneRatio(ratio)
-                        }
-                    }
-                }
+                recommendMainPaneRatio(ratio, on: screen)
             }
         default:
             break

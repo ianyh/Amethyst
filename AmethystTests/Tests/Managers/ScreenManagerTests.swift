@@ -7,24 +7,55 @@
 //
 
 @testable import Amethyst
+import AppKit
 import Nimble
 import Quick
 import Silica
+import SwiftyJSON
 
 private final class TestDelegate: ScreenManagerDelegate {
     typealias Window = TestWindow
 
+    var windows: [TestWindow] = []
+    var onReflowDidComplete: (() -> Void)?
+
     func applyWindowLimit(forScreenManager screenManager: ScreenManager<TestDelegate>, minimizingIn range: (Int) -> Range<Int>) {
-        fatalError()
+        // No-op in tests that do not configure a window limit.
     }
+
     func activeWindowSet(forScreenManager screenManager: ScreenManager<TestDelegate>, on screen: TestScreen) -> WindowSet<TestWindow> {
-        fatalError()
+        let layoutWindows = windows.map {
+            LayoutWindow<TestWindow>(id: $0.id(), frame: $0.frame(), isFocused: $0.isFocused())
+        }
+        return WindowSet<TestWindow>(
+            windows: layoutWindows,
+            isWindowWithIDActive: { _ in true },
+            isWindowWithIDFloating: { _ in false },
+            windowForID: { id in self.windows.first { $0.id() == id } }
+        )
     }
-    func onReflowInitiation() {
-        fatalError()
-    }
+
+    func onReflowInitiation() {}
+
     func onReflowCompletion() {
-        fatalError()
+        onReflowDidComplete?()
+    }
+}
+
+private final class RecordingMouseDelegate: MouseStateKeeperDelegate {
+    typealias Window = TestWindow
+
+    var recommendedRatios: [(ratio: CGFloat, screen: TestScreen)] = []
+    var swappedWindows: [TestWindow] = []
+    var onRecommendMainPaneRatio: ((CGFloat, TestScreen) -> Void)?
+
+    func recommendMainPaneRatio(_ ratio: CGFloat, on screen: TestScreen) {
+        recommendedRatios.append((ratio, screen))
+        onRecommendMainPaneRatio?(ratio, screen)
+    }
+
+    func swapDraggedWindowWithDropzone(_ draggedWindow: TestWindow) {
+        swappedWindows.append(draggedWindow)
     }
 }
 
@@ -259,6 +290,167 @@ class ScreenManagerTests: QuickSpec {
                     expect((decodedLayouts.first as? WideLayout<TestWindow>)?.mainPaneCount).to(equal(2))
                     expect((decodedLayouts.last as? TallLayout<TestWindow>)?.mainPaneCount).to(equal(2))
                 }
+            }
+        }
+
+        describe("mouse resize and drag reflow") {
+            afterEach {
+                TestScreen.availableScreens = []
+                TestScreen.descriptions = []
+            }
+
+            func makeScreenManager(layoutKey: String, windows: [TestWindow]) -> (ScreenManager<TestDelegate>, TestScreen, TestDelegate) {
+                let configuration = UserConfiguration(storage: TestConfigurationStorage())
+                configuration.setLayoutKeys([layoutKey])
+                let screen = TestScreen(frame: CGRect(x: 0, y: 0, width: 2000, height: 1000))
+                let screenID = screen.screenID()!
+                let space = Space(id: 1, type: CGSSpaceTypeUser, uuid: "test-space")
+                TestScreen.availableScreens = [screen]
+                let spaceDescription: [String: Any] = [
+                    "ManagedSpaceID": 1,
+                    "type": Int(CGSSpaceTypeUser.rawValue),
+                    "uuid": "test-space"
+                ]
+                TestScreen.descriptions = [
+                    JSON([
+                        "Display Identifier": screenID,
+                        "Current Space": spaceDescription,
+                        "Spaces": [spaceDescription]
+                    ])
+                ]
+                let delegate = TestDelegate()
+                delegate.windows = windows
+                let manager = ScreenManager<TestDelegate>(screen: screen, delegate: delegate, userConfiguration: configuration)
+                manager.updateSpace(to: space)
+                return (manager, screen, delegate)
+            }
+
+            it("snaps a mouse-resized window back to fill the screen in fullscreen layout") {
+                let window = TestWindow(element: nil)!
+                window.setFrame(CGRect(x: 100, y: 100, width: 800, height: 600), withThreshold: .zero)
+                let (manager, screen, delegate) = makeScreenManager(layoutKey: FullscreenLayout<TestWindow>.layoutKey, windows: [window])
+                let layout = manager.currentLayout!
+                let windowSet = delegate.activeWindowSet(forScreenManager: manager, on: screen)
+
+                let ratio = MouseLayoutInteraction.resizedMainPaneRatio(for: window, in: layout, windowSet: windowSet, on: screen)
+                expect(ratio).to(equal(1))
+
+                let mouseDelegate = RecordingMouseDelegate()
+                mouseDelegate.onRecommendMainPaneRatio = { ratio, _ in
+                    manager.updateCurrentLayout { currentLayout in
+                        if let panedLayout = currentLayout as? PanedLayout {
+                            panedLayout.recommendMainPaneRatio(ratio)
+                        }
+                    }
+                }
+                let mouseStateKeeper = MouseStateKeeper(delegate: mouseDelegate)
+                mouseStateKeeper.state = .resizing(screen: screen, ratio: ratio!)
+
+                let mouseUpEvent = NSEvent.mouseEvent(
+                    with: .leftMouseUp,
+                    location: .zero,
+                    modifierFlags: [],
+                    timestamp: 0,
+                    windowNumber: 0,
+                    context: nil,
+                    eventNumber: 0,
+                    clickCount: 1,
+                    pressure: 0
+                )!
+                mouseStateKeeper.handleMouseEvent(anEvent: mouseUpEvent)
+
+                expect(mouseDelegate.recommendedRatios.count).to(equal(1))
+                expect(mouseDelegate.recommendedRatios.first?.screen).to(equal(screen))
+                expect(window.frame()).toEventually(equal(screen.adjustedFrame()))
+            }
+
+            it("returns a resize ratio for non-paned tiling layouts like BSP") {
+                let firstWindow = TestWindow(element: nil)!
+                let secondWindow = TestWindow(element: nil)!
+                let (manager, screen, delegate) = makeScreenManager(layoutKey: BinarySpacePartitioningLayout<TestWindow>.layoutKey, windows: [firstWindow, secondWindow])
+                let layout = manager.currentLayout as! BinarySpacePartitioningLayout<TestWindow>
+                layout.updateWithChange(.add(window: firstWindow))
+                layout.updateWithChange(.add(window: secondWindow))
+                firstWindow.setFrame(CGRect(x: 0, y: 0, width: 600, height: 600), withThreshold: .zero)
+
+                let windowSet = delegate.activeWindowSet(forScreenManager: manager, on: screen)
+                let ratio = MouseLayoutInteraction.resizedMainPaneRatio(for: firstWindow, in: layout, windowSet: windowSet, on: screen)
+                expect(ratio).to(equal(1))
+            }
+
+            it("does not intercept mouse resizes in floating layout") {
+                let window = TestWindow(element: nil)!
+                let customFrame = CGRect(x: 100, y: 100, width: 800, height: 600)
+                window.setFrame(customFrame, withThreshold: .zero)
+                let (manager, screen, delegate) = makeScreenManager(layoutKey: FloatingLayout<TestWindow>.layoutKey, windows: [window])
+                let layout = manager.currentLayout!
+                let windowSet = delegate.activeWindowSet(forScreenManager: manager, on: screen)
+
+                let ratio = MouseLayoutInteraction.resizedMainPaneRatio(for: window, in: layout, windowSet: windowSet, on: screen)
+                expect(ratio).to(beNil())
+            }
+
+            it("computes implied main pane ratio for paned layouts") {
+                let firstWindow = TestWindow(element: nil)!
+                let secondWindow = TestWindow(element: nil)!
+                let (manager, screen, delegate) = makeScreenManager(layoutKey: TallLayout<TestWindow>.layoutKey, windows: [firstWindow, secondWindow])
+                let layout = manager.currentLayout as! TallLayout<TestWindow>
+                firstWindow.setFrame(CGRect(x: 0, y: 0, width: 1500, height: 1000), withThreshold: .zero)
+                let windowSet = delegate.activeWindowSet(forScreenManager: manager, on: screen)
+
+                let ratio = MouseLayoutInteraction.resizedMainPaneRatio(for: firstWindow, in: layout, windowSet: windowSet, on: screen)
+                expect(ratio).to(beCloseTo(0.75))
+            }
+
+            it("reflows when a window is dragged and dropped onto its own tile in fullscreen layout") {
+                let window = TestWindow(element: nil)!
+                window.setFrame(CGRect(x: 200, y: 200, width: 800, height: 600), withThreshold: .zero)
+                let (manager, screen, delegate) = makeScreenManager(layoutKey: FullscreenLayout<TestWindow>.layoutKey, windows: [window])
+                let layout = manager.currentLayout!
+                let windowSet = delegate.activeWindowSet(forScreenManager: manager, on: screen)
+
+                let action = MouseLayoutInteraction.dropAction(
+                    for: window,
+                    at: CGPoint(x: 500, y: 500),
+                    in: layout,
+                    windowSet: windowSet,
+                    on: screen
+                )
+                expect(action).to(equal(.reflow))
+            }
+
+            it("swaps when a dragged window is dropped onto another window tile") {
+                let firstWindow = TestWindow(element: nil)!
+                let secondWindow = TestWindow(element: nil)!
+                let (manager, screen, delegate) = makeScreenManager(layoutKey: TallLayout<TestWindow>.layoutKey, windows: [firstWindow, secondWindow])
+                let layout = manager.currentLayout!
+                let windowSet = delegate.activeWindowSet(forScreenManager: manager, on: screen)
+
+                let action = MouseLayoutInteraction.dropAction(
+                    for: firstWindow,
+                    at: CGPoint(x: 1500, y: 500),
+                    in: layout,
+                    windowSet: windowSet,
+                    on: screen
+                )
+                expect(action).to(equal(.swap(firstWindow, secondWindow)))
+            }
+
+            it("ignores drag drops in floating layout when there is no swap target") {
+                let window = TestWindow(element: nil)!
+                window.setFrame(CGRect(x: 200, y: 200, width: 800, height: 600), withThreshold: .zero)
+                let (manager, screen, delegate) = makeScreenManager(layoutKey: FloatingLayout<TestWindow>.layoutKey, windows: [window])
+                let layout = manager.currentLayout!
+                let windowSet = delegate.activeWindowSet(forScreenManager: manager, on: screen)
+
+                let action = MouseLayoutInteraction.dropAction(
+                    for: window,
+                    at: CGPoint(x: 500, y: 500),
+                    in: layout,
+                    windowSet: windowSet,
+                    on: screen
+                )
+                expect(action).to(equal(.ignore))
             }
         }
     }
